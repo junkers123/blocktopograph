@@ -6,6 +6,7 @@ package com.mithrilmania.blocktopograph.chunk;
  */
 public enum ChunkTag {
 
+    DATA_3D((byte) 0x2B),
     DATA_2D((byte) 0x2D),
     DATA_2D_LEGACY((byte) 0x2E),
     TERRAIN((byte) 0x2F),

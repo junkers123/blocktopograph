@@ -78,7 +78,9 @@ public final class V1d2d13TerrainSubChunk extends TerrainSubChunk {
                 }
                 break;
             // 8: One or more BlockStorage's, next byte is the count.
+            // 9: Same block-storage layout as 8 (used since MCPE 1.18).
             case 8:
+            case 9:
                 mIsDualStorageSupported = true;
                 raw.position(1);
                 int count = raw.get();

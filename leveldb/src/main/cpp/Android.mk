@@ -27,6 +27,10 @@ LOCAL_LDLIBS            +=  -llog -ldl -lz
 
 LOCAL_CPP_FEATURES      += exceptions
 
+# Android 15 devices with 16 KB page size require 16 KB-aligned
+# ELF LOAD segments; NDK r26 still defaults to 4 KB.
+LOCAL_LDFLAGS           += -Wl,-z,max-page-size=16384
+
 #Asan
 #LD_PRELOAD              += libclang_rt.asan-i686-android.so
 

@@ -315,6 +315,11 @@
         how to move previous worlds to external.
     </string>
     <string name="world_mark_neteas">[NetEase]</string>
+    <string name="world_mark_imported">[Imported]</string>
+    <string name="action_import_folder">Import world folder</string>
+    <string name="import_started">Importing world(s)…</string>
+    <string name="import_done">Imported %1$d world(s)</string>
+    <string name="import_none">No world (level.dat) found in the selected folder</string>
     <string name="create_world_title">Create Flat World</string>
     <string name="create_world_name">Name:</string>
     <string name="create_world_default_name">My World</string>

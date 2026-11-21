@@ -47,6 +47,7 @@ public abstract class Chunk {
         switch (createOfVersion) {
             case V1_2_PLUS:
             case V1_16_PLUS:
+            case V1_18_PLUS:
                 try {
                     worldData.writeChunkData(chunkX, chunkZ, ChunkTag.GENERATOR_STAGE, dimension, (byte) 0, false, new byte[]{2, 0, 0, 0});
                     worldData.writeChunkData(chunkX, chunkZ, ChunkTag.VERSION_PRE16, dimension, (byte) 0, false, new byte[]{0xf});
@@ -90,6 +91,7 @@ public abstract class Chunk {
 //            case V1_1:
             case V1_2_PLUS:
             case V1_16_PLUS:
+            case V1_18_PLUS:
                 chunk = new BedrockChunk(worldData, version, chunkX, chunkZ, dimension, false);
                 break;
             case NULL:

@@ -1,4 +1,4 @@
-APP_PLATFORM=android-16
+APP_PLATFORM=android-21
 
 APP_STL := c++_static
 

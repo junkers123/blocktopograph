@@ -19,6 +19,7 @@ import com.mithrilmania.blocktopograph.util.Noise;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 
 public final class BedrockChunk extends Chunk {
 
@@ -34,13 +35,25 @@ public final class BedrockChunk extends Chunk {
     private final TerrainSubChunk[] mTerrainSubChunks;
     private volatile ByteBuffer data2D;
 
+    // Since MCPE 1.18 the overworld spans y -64..320: 24 sub-chunks whose
+    // LevelDB index byte runs from -4 to 19. Internal y stays 0-based from
+    // the bottom of the world, so internal y = world y + 64 there.
+    private final int mSubChunkOffset;
+    private final int mSubChunkCount;
+    private final int mHeightLimit;
+    private boolean mIs3D;
+
     BedrockChunk(WorldData worldData, Version version, int chunkX, int chunkZ, Dimension dimension,
                  boolean createIfMissing) {
         super(worldData, version, chunkX, chunkZ, dimension);
-        mVoidList = new boolean[16];
-        mErrorList = new boolean[16];
-        mDirtyList = new boolean[16];
-        mTerrainSubChunks = new TerrainSubChunk[16];
+        boolean extended = version.id >= Version.V1_18_PLUS.id && dimension == Dimension.OVERWORLD;
+        mSubChunkOffset = extended ? -4 : 0;
+        mSubChunkCount = extended ? 24 : 16;
+        mHeightLimit = extended ? 384 : 256;
+        mVoidList = new boolean[mSubChunkCount];
+        mErrorList = new boolean[mSubChunkCount];
+        mDirtyList = new boolean[mSubChunkCount];
+        mTerrainSubChunks = new TerrainSubChunk[mSubChunkCount];
         load2dData(createIfMissing);
         mHasBlockLight = true;
         mIs2dDirty = false;
@@ -51,6 +64,16 @@ public final class BedrockChunk extends Chunk {
             try {
                 byte[] rawData = mWorldData.get().getChunkData(
                         mChunkX, mChunkZ, ChunkTag.DATA_2D, mDimension, (byte) 0, false);
+                if (rawData == null) {
+                    // Since MCPE 1.18 a chunk may only carry Data3D (heightmap + 3D biomes).
+                    byte[] raw3D = mWorldData.get().getChunkData(
+                            mChunkX, mChunkZ, ChunkTag.DATA_3D, mDimension, (byte) 0, false);
+                    if (raw3D != null) {
+                        this.data2D = synthesizeData2D(raw3D);
+                        mIs3D = true;
+                        return;
+                    }
+                }
                 if (rawData == null) {
                     if (createIfMissing) {
                         this.data2D = ByteBuffer.allocate(DATA2D_LENGTH);
@@ -71,6 +94,89 @@ public final class BedrockChunk extends Chunk {
         }
     }
 
+    /**
+     * Builds the legacy 2D buffer (heightmap + one biome byte per column) from
+     * a Data3D record. Data3D layout: 256 little-endian int16 heightmap values
+     * (relative to the bottom of the world, matching the internal y
+     * coordinates), followed by one paletted biome storage per sub-chunk.
+     * The surface biome of a column is taken from the sub-chunk that contains
+     * its highest block.
+     */
+    private ByteBuffer synthesizeData2D(byte[] raw3D) {
+        ByteBuffer out = ByteBuffer.allocate(DATA2D_LENGTH);
+        int heightBytes = Math.min(POS_BIOME_DATA, raw3D.length);
+        out.put(raw3D, 0, heightBytes);
+        try {
+            ByteBuffer raw = ByteBuffer.wrap(raw3D);
+            raw.order(ByteOrder.LITTLE_ENDIAN);
+            raw.position(POS_BIOME_DATA);
+            BiomeStorage[] storages = new BiomeStorage[mSubChunkCount];
+            for (int i = 0; i < mSubChunkCount; i++) {
+                if (raw.remaining() <= 0) break;
+                storages[i] = new BiomeStorage(raw);
+            }
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    short h = out.getShort(POS_HEIGHTMAP + (get2dOffset(x, z) << 1));
+                    int surfaceY = (((h & 0xff) << 8) | ((h >> 8) & 0xff)) - 1;
+                    int biome = 1; // plains fallback
+                    if (surfaceY >= 0) {
+                        int which = Math.min(surfaceY >> 4, mSubChunkCount - 1);
+                        BiomeStorage storage = storages[which];
+                        if (storage != null) biome = storage.getBiome(x, surfaceY & 0xf, z);
+                    }
+                    out.put(POS_BIOME_DATA + get2dOffset(x, z), (byte) biome);
+                }
+            }
+        } catch (Exception e) {
+            if (BuildConfig.DEBUG) {
+                Log.d(this, e);
+            }
+            // Fill biomes with plains so grass colouring still works.
+            for (int i = POS_BIOME_DATA; i < DATA2D_LENGTH; i++) out.put(i, (byte) 1);
+        }
+        out.position(0);
+        return out;
+    }
+
+    /** One paletted biome storage of a Data3D record (same packing as block storages). */
+    private static final class BiomeStorage {
+        private final int bits;
+        private final int[] words;
+        private final int[] palette;
+
+        BiomeStorage(ByteBuffer raw) {
+            bits = (raw.get() & 0xff) >> 1;
+            if (bits == 0) {
+                words = null;
+                int first = raw.getInt();
+                if (first < 1 || first > 512) {
+                    // The int was the single palette entry itself.
+                    palette = new int[]{first};
+                } else {
+                    palette = new int[first];
+                    for (int i = 0; i < first; i++) palette[i] = raw.getInt();
+                }
+                return;
+            }
+            int wordCount = (4095 / (32 / bits) + 1);
+            words = new int[wordCount];
+            for (int i = 0; i < wordCount; i++) words[i] = raw.getInt();
+            int psize = raw.getInt();
+            palette = new int[psize];
+            for (int i = 0; i < psize; i++) palette[i] = raw.getInt();
+        }
+
+        int getBiome(int x, int y, int z) {
+            if (bits == 0) return palette[0];
+            int offset = (((x << 4) | z) << 4) | y;
+            int perWord = 32 / bits;
+            int word = words[offset / perWord];
+            int idx = (word >> ((offset % perWord) * bits)) & ((1 << bits) - 1);
+            return idx < palette.length ? palette[idx] : 0;
+        }
+    }
+
     @Nullable
     private TerrainSubChunk getSubChunk(int which, boolean createIfMissing) {
         if (mIsError || mVoidList[which]) return null;
@@ -80,7 +186,7 @@ public final class BedrockChunk extends Chunk {
             WorldData worldData = mWorldData.get();
             try {
                 raw = worldData.getChunkData(mChunkX, mChunkZ,
-                        ChunkTag.TERRAIN, mDimension, (byte) which, true);
+                        ChunkTag.TERRAIN, mDimension, (byte) (which + mSubChunkOffset), true);
                 if (raw == null && !createIfMissing) {
                     mVoidList[which] = true;
                     return null;
@@ -122,7 +228,7 @@ public final class BedrockChunk extends Chunk {
 
     @Override
     public int getHeightLimit() {
-        return 256;
+        return mHeightLimit;
     }
 
     @Override
@@ -180,7 +286,7 @@ public final class BedrockChunk extends Chunk {
     @NonNull
     @Override
     public BlockTemplate getBlockTemplate(int x, int y, int z, int layer) {
-        if (x >= 16 || y >= 256 || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
+        if (x >= 16 || y >= mHeightLimit || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
             return BlockTemplates.getAirTemplate();
         TerrainSubChunk subChunk = getSubChunk(y >> 4, false);
         if (subChunk == null)
@@ -191,7 +297,7 @@ public final class BedrockChunk extends Chunk {
     @NonNull
     @Override
     public Block getBlock(int x, int y, int z, int layer) {
-        if (x >= 16 || y >= 256 || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
+        if (x >= 16 || y >= mHeightLimit || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
             throw new IllegalArgumentException();
         TerrainSubChunk subChunk = getSubChunk(y >> 4, false);
         if (subChunk == null)
@@ -201,7 +307,7 @@ public final class BedrockChunk extends Chunk {
 
     @Override
     public void setBlock(int x, int y, int z, int layer, @NonNull Block block) {
-        if (x >= 16 || y >= 256 || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
+        if (x >= 16 || y >= mHeightLimit || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
             return;
         int which = y >> 4;
         TerrainSubChunk subChunk = getSubChunk(which, true);
@@ -229,7 +335,7 @@ public final class BedrockChunk extends Chunk {
 
     @Override
     public int getBlockLightValue(int x, int y, int z) {
-        if (!mHasBlockLight || x >= 16 || y >= 256 || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
+        if (!mHasBlockLight || x >= 16 || y >= mHeightLimit || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
             return 0;
         TerrainSubChunk subChunk = getSubChunk(y >> 4, false);
         if (subChunk == null) return 0;
@@ -238,7 +344,7 @@ public final class BedrockChunk extends Chunk {
 
     @Override
     public int getSkyLightValue(int x, int y, int z) {
-        if (x >= 16 || y >= 256 || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
+        if (x >= 16 || y >= mHeightLimit || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
             return 0;
         TerrainSubChunk subChunk = getSubChunk(y >> 4, false);
         if (subChunk == null) return 0;
@@ -247,7 +353,7 @@ public final class BedrockChunk extends Chunk {
 
     @Override
     public int getHighestBlockYUnderAt(int x, int z, int y) {
-        if (x >= 16 || y >= 256 || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
+        if (x >= 16 || y >= mHeightLimit || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
             return -1;
         TerrainSubChunk subChunk;
         for (int which = y >> 4; which >= 0; which--) {
@@ -263,7 +369,7 @@ public final class BedrockChunk extends Chunk {
 
     @Override
     public int getCaveYUnderAt(int x, int z, int y) {
-        if (x >= 16 || y >= 256 || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
+        if (x >= 16 || y >= mHeightLimit || z >= 16 || x < 0 || y < 0 || z < 0 || mIsVoid)
             return -1;
         TerrainSubChunk subChunk;
         for (int which = y >> 4; which >= 0; which--) {
@@ -286,8 +392,10 @@ public final class BedrockChunk extends Chunk {
         if (worldData == null)
             throw new RuntimeException("World data is null.");
 
-        // Save biome and hightmap.
-        if (mIs2dDirty)
+        // Save biome and hightmap. Data3D chunks keep their 2D data inside the
+        // Data3D record, so the synthesized buffer must not be written back
+        // as a legacy Data2D record.
+        if (mIs2dDirty && !mIs3D)
             worldData.writeChunkData(
                     mChunkX, mChunkZ, ChunkTag.DATA_2D, mDimension, (byte) 0, false, data2D.array());
 
@@ -296,7 +404,7 @@ public final class BedrockChunk extends Chunk {
             TerrainSubChunk subChunk = mTerrainSubChunks[i];
             if (subChunk == null || mVoidList[i] || !mDirtyList[i]) continue;
             //Log.d(this,"Saving "+i);
-            subChunk.save(worldData, mChunkX, mChunkZ, mDimension, i);
+            subChunk.save(worldData, mChunkX, mChunkZ, mDimension, i + mSubChunkOffset);
         }
     }
 }

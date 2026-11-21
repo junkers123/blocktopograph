@@ -40,6 +40,7 @@ public abstract class TerrainSubChunk {
 //                break;
             case 1:
             case 8:
+            case 9:
                 subChunk = new V1d2d13TerrainSubChunk(byteBuffer);
                 break;
             default:
@@ -63,6 +64,7 @@ public abstract class TerrainSubChunk {
                 break;
             case 1:
             case 8:
+            case 9:
                 subChunk = new V1d2d13TerrainSubChunk();
                 break;
             default:

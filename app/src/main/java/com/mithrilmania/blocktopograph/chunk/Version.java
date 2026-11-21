@@ -16,9 +16,10 @@ public enum Version {
     V1_0("v1.0.0", "Stacked sub-chunks, 256 world-height, 16 high sub-chunks; introduced in alpha v1.0.0 (v0.17)", 3, 16, 16),
     V1_1("v1.1.0", "KnownBlockRepr-light is not stored anymore", 4, 16, 16),
     V1_2_PLUS("v1.2.0.13", "Global numeric id replaced with string id and per-chunk numeric id", 7, 16, 16),
-    V1_16_PLUS("v1.16(17)", "val is replaced by block states",0x16,16,16);
+    V1_16_PLUS("v1.16(17)", "val is replaced by block states",0x16,16,16),
+    V1_18_PLUS("v1.18+", "Data3D (3D biomes), overworld height -64..320, sub-chunk storage v9; introduced in v1.18.0", 39, 16, 24);
 
-    public static final int LATEST_SUPPORTED_VERSION = V1_16_PLUS.id;
+    public static final int LATEST_SUPPORTED_VERSION = V1_18_PLUS.id;
 
     public final String displayName, description;
     public final int id, subChunkHeight, subChunks;
@@ -53,15 +54,19 @@ public enum Version {
         } else {
             int versionNumber = data[0] & 0xff;
 
-            //fallback version
-            //You can't just do this...
-            if (versionNumber > LATEST_SUPPORTED_VERSION) {
-                versionNumber = LATEST_SUPPORTED_VERSION;
-            }
-
             Version version = versionMap.get(versionNumber);
+            if (version != null) return version;
+
+            // Unknown version id: fall back to the newest known version that is
+            // not newer than the stored one (e.g. 23..38 -> V1_16_PLUS, 40+ -> V1_18_PLUS).
+            Version best = null;
+            for (Version b : Version.values()) {
+                if (b.id >= 0 && b.id <= versionNumber && (best == null || b.id > best.id)) {
+                    best = b;
+                }
+            }
             //check if the returned version exists, fallback on ERROR otherwise.
-            return version == null ? ERROR : version;
+            return best == null ? ERROR : best;
         }
     }
 

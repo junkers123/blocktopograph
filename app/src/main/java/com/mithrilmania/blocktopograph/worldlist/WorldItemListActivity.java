@@ -8,6 +8,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.Editable;
@@ -21,12 +22,15 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
+import androidx.documentfile.provider.DocumentFile;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -61,6 +65,34 @@ public class WorldItemListActivity extends AppCompatActivity {
      */
     private boolean mTwoPane;
     private WorldItemRecyclerViewAdapter worldItemAdapter;
+
+    private final ActivityResultLauncher<Uri> importFolderLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocumentTree(), this::onImportFolderPicked);
+
+    private void onImportFolderPicked(@Nullable Uri treeUri) {
+        if (treeUri == null) return;
+        try {
+            getContentResolver().takePersistableUriPermission(treeUri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception e) {
+            Log.d(this, e);
+        }
+        DocumentFile root = DocumentFile.fromTreeUri(this, treeUri);
+        if (root == null) return;
+        Snackbar.make(getWindow().getDecorView(), R.string.import_started, Snackbar.LENGTH_SHORT).show();
+        new Thread(() -> {
+            int count = WorldImporter.importWorlds(this, root,
+                    WorldImporter.getImportedWorldsDir(this));
+            runOnUiThread(() -> {
+                worldItemAdapter.enable();
+                worldItemAdapter.loadWorldList();
+                Snackbar.make(getWindow().getDecorView(),
+                        count > 0 ? getString(R.string.import_done, count)
+                                : getString(R.string.import_none),
+                        Snackbar.LENGTH_LONG).show();
+            });
+        }).start();
+    }
 
     /**
      * Checks if the app has permission to write to device storage
@@ -154,10 +186,12 @@ public class WorldItemListActivity extends AppCompatActivity {
         worldItemAdapter = new WorldItemRecyclerViewAdapter();
         recyclerView.setAdapter(this.worldItemAdapter);
 
-        if (verifyStoragePermissions(this)) {
-            //directly open the world list if we already have access
-            worldItemAdapter.enable();
-        }
+        // Since Android 11 the legacy storage permissions no longer grant
+        // access to other apps' world folders; worlds picked through the
+        // system folder picker are copied into internal storage instead, so
+        // the list must work without those permissions.
+        worldItemAdapter.enable();
+        verifyStoragePermissions(this);
 
 
     }
@@ -249,6 +283,10 @@ public class WorldItemListActivity extends AppCompatActivity {
 
         //some text pop-up dialogs, some with simple HTML tags.
         switch (item.getItemId()) {
+            case R.id.action_import_folder: {
+                importFolderLauncher.launch(null);
+                return true;
+            }
             case R.id.action_open: {
                 if (worldItemAdapter.isDisabled()) {
                     Snackbar.make(getWindow().getDecorView(), R.string.no_read_write_access, Snackbar.LENGTH_SHORT).show();
@@ -432,6 +470,10 @@ public class WorldItemListActivity extends AppCompatActivity {
 
             saveFolders.add(new File(sd, "games/com.mojang/minecraftWorlds"));
             marks.add(null);
+
+            // Worlds imported through the folder picker (internal storage).
+            saveFolders.add(WorldImporter.getImportedWorldsDir(WorldItemListActivity.this));
+            marks.add(getString(R.string.world_mark_imported));
 
             //noinspection ResultOfMethodCallIgnored
             new File(sd, "Android/data").listFiles(
