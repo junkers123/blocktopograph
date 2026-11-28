@@ -50,6 +50,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+import rikka.shizuku.Shizuku;
+
 public class WorldItemListActivity extends AppCompatActivity {
 
     // Storage Permissions
@@ -68,6 +70,73 @@ public class WorldItemListActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<Uri> importFolderLauncher = registerForActivityResult(
             new ActivityResultContracts.OpenDocumentTree(), this::onImportFolderPicked);
+
+    private static final int SHIZUKU_REQUEST_CODE = 20261;
+
+    private final Shizuku.OnRequestPermissionResultListener shizukuPermissionListener =
+            new Shizuku.OnRequestPermissionResultListener() {
+                @Override
+                public void onRequestPermissionResult(int requestCode, int grantResult) {
+                    Shizuku.removeRequestPermissionResultListener(this);
+                    if (requestCode != SHIZUKU_REQUEST_CODE) return;
+                    if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                        startShizukuImport();
+                    } else {
+                        Snackbar.make(getWindow().getDecorView(),
+                                R.string.shizuku_permission_denied, Snackbar.LENGTH_LONG).show();
+                    }
+                }
+            };
+
+    private void startShizukuImport() {
+        boolean binderAlive;
+        try {
+            binderAlive = Shizuku.pingBinder();
+        } catch (Exception e) {
+            binderAlive = false;
+        }
+        if (!binderAlive) {
+            new AlertDialog.Builder(this)
+                    .setMessage(R.string.shizuku_not_running)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        try {
+            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                if (Shizuku.shouldShowRequestPermissionRationale()) {
+                    Snackbar.make(getWindow().getDecorView(),
+                            R.string.shizuku_permission_denied, Snackbar.LENGTH_LONG).show();
+                    return;
+                }
+                Shizuku.addRequestPermissionResultListener(shizukuPermissionListener);
+                Shizuku.requestPermission(SHIZUKU_REQUEST_CODE);
+                return;
+            }
+        } catch (Exception e) {
+            Log.d(this, e);
+            Snackbar.make(getWindow().getDecorView(),
+                    R.string.shizuku_not_running, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        Snackbar.make(getWindow().getDecorView(), R.string.import_started, Snackbar.LENGTH_SHORT).show();
+        ShizukuWorldImporter.start(this, new ShizukuWorldImporter.Callback() {
+            @Override
+            public void onImported(int count) {
+                worldItemAdapter.enable();
+                worldItemAdapter.loadWorldList();
+                Snackbar.make(getWindow().getDecorView(),
+                        count > 0 ? getString(R.string.import_done, count)
+                                : getString(R.string.import_none),
+                        Snackbar.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onError(String message) {
+                Snackbar.make(getWindow().getDecorView(), message, Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
 
     private void onImportFolderPicked(@Nullable Uri treeUri) {
         if (treeUri == null) return;
@@ -285,6 +354,10 @@ public class WorldItemListActivity extends AppCompatActivity {
         switch (item.getItemId()) {
             case R.id.action_import_folder: {
                 importFolderLauncher.launch(null);
+                return true;
+            }
+            case R.id.action_import_shizuku: {
+                startShizukuImport();
                 return true;
             }
             case R.id.action_open: {

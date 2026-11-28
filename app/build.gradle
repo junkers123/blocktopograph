@@ -9,8 +9,8 @@ android {
         applicationId 'rbq2012.blocktopograph'
         minSdk 26
         targetSdk 35
-        versionCode 1090008
-        versionName "1.9.6"
+        versionCode 1090009
+        versionName "1.9.7"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -19,6 +19,7 @@ android {
         // AGP 8 no longer generates BuildConfig unless asked; the code
         // imports it (e.g. BedrockChunk, V1d2d13TerrainSubChunk).
         buildConfig true
+        aidl true
     }
     configurations {
         implementation.exclude group: 'org.jetbrains', module: 'annotations'
@@ -82,6 +83,8 @@ dependencies {
     implementation 'com.github.jbvincey:nestedradiobutton:1.1'
     implementation 'net.lingala.zip4j:zip4j:2.9.0'
     implementation 'androidx.documentfile:documentfile:1.0.1'
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
     // do NOT accidentally "up"-grade to the 2003 version
     //noinspection GradleDependency
     implementation 'commons-io:commons-io:2.11.0'

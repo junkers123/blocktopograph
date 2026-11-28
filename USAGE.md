@@ -1,4 +1,4 @@
-# Blocktopograph（近代化版 v1.9.6）使い方
+# Blocktopograph（近代化版 v1.9.7）使い方
 
 Minecraft BE（Bedrock Edition）のワールドを地図のように閲覧・編集できるアプリです。
 この版は現行Androidと現在のMinecraft BE形式で動くよう手直ししたものです。
@@ -20,6 +20,15 @@ Minecraft BE（Bedrock Edition）のワールドを地図のように閲覧・�
 4. コピーが終わると、一覧に **[Imported]** と表示されます
 
 ※ 取り込んだコピーを編集しても、Minecraft側の元のワールドには影響しません。
+
+### Shizuku経由で取り込む（Android 13以降向け）
+
+`Android/data` の中は通常の方法では開けませんが、Shizukuを使うとMinecraftのワールドフォルダから直接取り込めます。
+
+1. Shizukuアプリをインストールし、起動しておく（ワイヤレスデバッグ等で開始。再起動のたびに開始し直しが必要）
+2. Blocktopograph のメニューから **「Import from Minecraft (Shizuku)」** を選ぶ
+3. 初回はShizukuの許可ダイアログで許可する
+4. ワールドの一覧から取り込みたいものを選ぶ
 
 ## ワールドを開く・見る
 
@@ -46,6 +55,6 @@ Minecraft BE（Bedrock Edition）のワールドを地図のように閲覧・�
 
 ## 技術情報
 
-- versionName 1.9.6 / versionCode 1090008
+- versionName 1.9.7 / versionCode 1090009
 - applicationId: `rbq2012.blocktopograph`
 - ソース: https://github.com/junkers123/blocktopograph

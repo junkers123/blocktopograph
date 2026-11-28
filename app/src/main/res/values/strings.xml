@@ -318,6 +318,12 @@
     <string name="world_mark_imported">[Imported]</string>
     <string name="action_import_folder">Import world folder</string>
     <string name="import_started">Importing world(s)…</string>
+    <string name="action_import_shizuku">Import from Minecraft (Shizuku)</string>
+    <string name="shizuku_not_running">Shizuku is not running. Install the Shizuku app and start it (e.g. via wireless debugging), then try again.</string>
+    <string name="shizuku_permission_denied">Shizuku permission was denied</string>
+    <string name="shizuku_no_worlds">No Minecraft worlds found</string>
+    <string name="shizuku_pick_world">Choose a world to import</string>
+    <string name="shizuku_error">Shizuku import failed</string>
     <string name="import_done">Imported %1$d world(s)</string>
     <string name="import_none">No world (level.dat) found in the selected folder</string>
     <string name="create_world_title">Create Flat World</string>
