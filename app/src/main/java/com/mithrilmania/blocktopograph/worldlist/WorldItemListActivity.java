@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -644,6 +645,34 @@ public class WorldItemListActivity extends AppCompatActivity {
 
                     context.startActivity(intent);
                 }
+            });
+
+            // Long-press an imported world to delete the imported copy.
+            // Worlds outside imported_worlds belong to the game itself and
+            // are never offered for deletion here.
+            holder.mView.setOnLongClickListener(v -> {
+                File importedDir = WorldImporter.getImportedWorldsDir(WorldItemListActivity.this);
+                File folder = holder.mWorld.worldFolder;
+                if (folder == null || folder.getParentFile() == null
+                        || !folder.getParentFile().equals(importedDir)) return false;
+                new AlertDialog.Builder(WorldItemListActivity.this)
+                        .setTitle(R.string.delete_imported_world)
+                        .setMessage(getString(R.string.delete_imported_world_confirm,
+                                holder.mWorld.getWorldDisplayName()))
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                            try {
+                                FileUtils.deleteDirectory(folder);
+                                loadWorldList();
+                            } catch (Exception e) {
+                                Log.d(this, e);
+                                Toast.makeText(WorldItemListActivity.this,
+                                        R.string.delete_imported_world_failed,
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                return true;
             });
         }
 
