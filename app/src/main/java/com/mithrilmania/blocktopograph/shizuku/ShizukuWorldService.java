@@ -26,7 +26,12 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
     // Bedrock keeps worlds in a folder named "minecraftWorlds". The
     // Android/data location is used when Minecraft's storage setting is
     // "External"; the legacy location predates the Android/data move.
+    // /data/media/0 is the same storage seen without the FUSE layer:
+    // through /storage/emulated/0 the shell can read other apps'
+    // Android/data but cannot write there on Android 13+, while the
+    // /data/media path stays writable, so it comes first.
     private static final String[] WORLDS_DIRS = {
+            "/data/media/0/Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftWorlds",
             "/storage/emulated/0/Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftWorlds",
             "/storage/emulated/0/games/com.mojang/minecraftWorlds",
     };
@@ -42,12 +47,16 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
     @Override
     public String[] listWorlds() {
         List<String> out = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
         for (String rootPath : WORLDS_DIRS) {
             File root = new File(rootPath);
             File[] dirs = root.listFiles(File::isDirectory);
             if (dirs == null) continue;
             for (File dir : dirs) {
                 if (!new File(dir, "level.dat").isFile()) continue;
+                // The /data/media and /storage roots are the same place;
+                // list each world once.
+                if (!seen.add(dir.getName())) continue;
                 String display = dir.getName();
                 File nameFile = new File(dir, "levelname.txt");
                 try {

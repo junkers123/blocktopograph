@@ -69,7 +69,7 @@ public final class ShizukuWorldExporter {
                 .daemon(false)
                 .processNameSuffix("shizuku")
                 .debuggable(BuildConfig.DEBUG)
-                .version(3);
+                .version(4);
     }
 
     public static void start(@NonNull Context context, @NonNull File worldFolder,
@@ -118,8 +118,8 @@ public final class ShizukuWorldExporter {
             String failure = error;
             post(() -> {
                 if (failure == null) finish();
-                else finishError(context.getString(R.string.shizuku_writeback_failed)
-                        + ": " + failure);
+                // Detail only: the caller shows it under a "failed" title.
+                else finishError(failure);
             });
         }).start();
     }
