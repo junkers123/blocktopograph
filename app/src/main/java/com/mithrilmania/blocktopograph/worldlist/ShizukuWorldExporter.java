@@ -69,7 +69,7 @@ public final class ShizukuWorldExporter {
                 .daemon(false)
                 .processNameSuffix("shizuku")
                 .debuggable(BuildConfig.DEBUG)
-                .version(5);
+                .version(6);
     }
 
     public static void start(@NonNull Context context, @NonNull File worldFolder,

@@ -123,89 +123,127 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
     @Override
     public String writeWorld(String folderName, ParcelFileDescriptor zipIn) {
         if (zipIn == null) return "no stream";
-        if (folderName == null || folderName.contains("/") || folderName.contains("..")) {
+        if (folderName == null || folderName.contains("/") || folderName.contains("..")
+                || folderName.contains("'")) {
             closeQuietly(zipIn);
             return "bad folder name";
         }
 
-        // Target root: prefer one that already holds this world and is
-        // writable; then any root holding it; else the primary location.
+        // Everything that mutates the filesystem goes through shell
+        // commands (this process runs with Shizuku's privileges), and a
+        // failure reports the command's exit code and stderr verbatim.
+        // Java File checks are only used to look at what we staged, never
+        // to decide whether the game folders are writable.
+        String staging = "/data/local/tmp/btg_stage_" + folderName;
+        try {
+            runShell("rm -rf " + q(staging) + " && mkdir -p " + q(staging));
+        } catch (Exception e) {
+            closeQuietly(zipIn);
+            return "cannot stage in /data/local/tmp: " + e + "\n" + probe();
+        }
+        try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(zipIn)) {
+            File stageDir = new File(staging);
+            extractZip(in, stageDir);
+            if (!new File(stageDir, "level.dat").isFile()) {
+                return "no level.dat in received world";
+            }
+        } catch (Exception e) {
+            shellQuietly("rm -rf " + q(staging));
+            return "unzip failed: " + e;
+        }
+
+        // Target root: the one already holding this world, else the
+        // primary (Android/data) location. (Read-side lookups are fine:
+        // reading is what already works.)
         File root = null;
-        File firstExisting = null;
         for (String rootPath : WORLDS_DIRS) {
             File candidate = new File(rootPath);
             if (new File(candidate, folderName).isDirectory()) {
-                if (firstExisting == null) firstExisting = candidate;
-                File parent = candidate.getParentFile();
-                if (parent != null && parent.canWrite()) {
-                    root = candidate;
-                    break;
-                }
+                root = candidate;
+                break;
             }
         }
-        if (root == null) root = firstExisting;
-        if (root == null) root = new File(WORLDS_DIRS[0]);
+        if (root == null) root = new File(WORLDS_DIRS[2]);
         File mojangDir = root.getParentFile();
-        if (mojangDir == null) {
-            closeQuietly(zipIn);
-            return "no parent dir";
-        }
-        File target = new File(root, folderName);
-        File tmp = new File(mojangDir, ".btg_tmp_" + folderName);
-        File backup = null;
-        boolean swapped = false;
+        String target = new File(root, folderName).getPath();
+        String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss",
+                java.util.Locale.US).format(new java.util.Date());
+        String backupDir = new File(mojangDir, "btg_backups").getPath();
+        String backup = new File(backupDir, folderName + "-" + stamp).getPath();
+        boolean backedUp = false;
         try {
-            deleteTree(tmp);
-            if (!tmp.mkdirs()) {
-                closeQuietly(zipIn);
-                return "cannot create temp dir " + tmp.getPath()
-                        + " (canWrite=" + mojangDir.canWrite() + ")" + rootsReport();
+            runShell("mkdir -p " + q(root.getPath()) + " " + q(backupDir));
+            if (new File(target).isDirectory()) {
+                runShell("mv " + q(target) + " " + q(backup));
+                backedUp = true;
             }
-            try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(zipIn)) {
-                extractZip(in, tmp);
-            } catch (Exception e) {
-                return "unzip failed: " + e;
+            try {
+                runShell("cp -r " + q(staging) + " " + q(target));
+            } catch (Exception cpError) {
+                if (backedUp) shellQuietly("mv " + q(backup) + " " + q(target));
+                return "copy into Minecraft failed: " + cpError + "\n" + probe();
             }
-            if (!new File(tmp, "level.dat").isFile()) return "no level.dat in received world";
-
-            if (!root.exists() && !root.mkdirs()) return "cannot create worlds dir";
-            if (target.isDirectory()) {
-                String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss",
-                        java.util.Locale.US).format(new java.util.Date());
-                File backupDir = new File(mojangDir, "btg_backups");
-                backup = new File(backupDir, folderName + "-" + stamp);
-                if (!backupDir.exists() && !backupDir.mkdirs()) {
-                    return "cannot create backup dir " + backupDir.getPath();
-                }
-                if (!target.renameTo(backup)) {
-                    try {
-                        copyTree(target, backup);
-                        deleteTree(target);
-                    } catch (Exception e) {
-                        return "backup failed: " + e;
-                    }
-                }
-            }
-            if (!tmp.renameTo(target)) {
-                try {
-                    copyTree(tmp, target);
-                    deleteTree(tmp);
-                } catch (Exception e) {
-                    return "install failed: " + e;
-                }
-            }
-            swapped = new File(target, "level.dat").isFile();
-            return swapped ? null : "installed but level.dat missing";
+            runShell("test -f " + q(target + "/level.dat"));
+            return null;
         } catch (Exception e) {
-            // Best effort: put the backup back if the swap did not finish.
-            if (!swapped && backup != null && backup.isDirectory() && !target.isDirectory()) {
-                //noinspection ResultOfMethodCallIgnored
-                backup.renameTo(target);
+            if (backedUp && !new File(target).isDirectory()) {
+                shellQuietly("mv " + q(backup) + " " + q(target));
             }
-            return "error: " + e;
+            return "install failed: " + e + "\n" + probe();
         } finally {
-            deleteTree(tmp);
+            shellQuietly("rm -rf " + q(staging));
         }
+    }
+
+    /** Single-quote a path for /system/bin/sh. */
+    private static String q(String path) {
+        return "'" + path.replace("'", "'\\''") + "'";
+    }
+
+    /** Runs a shell command; throws with exit code and output on failure. */
+    private static String runShell(String cmd) throws Exception {
+        Process process = new ProcessBuilder("/system/bin/sh", "-c", cmd)
+                .redirectErrorStream(true)
+                .start();
+        StringBuilder out = new StringBuilder();
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                new java.io.InputStreamReader(process.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                out.append(line).append('\n');
+            }
+        }
+        int exit = process.waitFor();
+        if (exit != 0) {
+            throw new Exception("exit " + exit + ": " + out.toString().trim());
+        }
+        return out.toString();
+    }
+
+    private static void shellQuietly(String cmd) {
+        try {
+            runShell(cmd);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Who this service process runs as, and what the roots look like. */
+    private static String probe() {
+        StringBuilder sb = new StringBuilder();
+        try {
+            sb.append("id: ").append(runShell("id").trim()).append('\n');
+        } catch (Exception e) {
+            sb.append("id failed: ").append(e).append('\n');
+        }
+        for (String rootPath : WORLDS_DIRS) {
+            try {
+                String listing = runShell("ls -ld " + q(rootPath)).trim();
+                sb.append(listing).append('\n');
+            } catch (Exception e) {
+                sb.append(rootPath).append(" -> ").append(e.getMessage()).append('\n');
+            }
+        }
+        return sb.toString().trim();
     }
 
     private static void closeQuietly(ParcelFileDescriptor pfd) {
