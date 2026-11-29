@@ -1,0 +1,483 @@
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <string name="brand_sub">コミュニティ製アプリ</string>
+
+    <string name="title_worlditem_list">ワールドを選ぶ</string>
+    <string name="title_worlditem_detail">ワールド</string>
+    <string name="title_activity_world">ワールド</string>
+
+    <string name="navigation_drawer_open">ナビゲーションドロワーを開く</string>
+    <string name="navigation_drawer_close">ナビゲーションドロワーを閉じる</string>
+
+    <string name="action_settings">設定</string>
+    <string name="action_about">このアプリについて</string>
+    <string name="action_help">ヘルプ</string>
+    <string name="action_changelog">変更履歴</string>
+
+    <string name="no_sdcard_access">ワールドを開けません。ストレージへの読み書き権限がありません！
+        アプリを再起動して、読み書き権限のリクエストを許可してください。</string>
+
+    <string name="no_custom_markers_title">カスタムマーカーがありません！</string>
+    <string name="no_custom_markers">カスタムマーカーはまだありません！ \n
+        地図上のマーカーを置きたい場所を長押しして、「カスタムマーカーを作成」をタップすると作れます。
+        マーカーのアイコンとY座標を選んでください。
+        作ったらここに表示されるか確認してみましょう！</string>
+
+    <string name="app_about">
+        このアプリは <b>Protol Lambda</b> が作成し（リンクは本人の希望で削除）、
+        次の方々が貢献しています：
+        <a href="https://github.com/MithrilMania">@MithrilMania</a>、
+        <a href="https://github.com/flagmaggot">@flagmaggot</a>、
+        <a href="https://github.com/oO0oO0oO0o0o00">@MeowCat</a>、
+        <a href="https://github.com/MiemieMethod">@MiemieMethod</a>、
+        <a href="https://github.com/LordJunior">Manuel</a>、
+        ScrapperBox25、Tcbdxh ほか多数。\n\n
+        Google Playで公開されています。\n\n
+        現在のGitHubリポジトリ：
+        <a href="https://github.com/oO0oO0oO0o0o00/blocktopograph">github.com/oO0oO0oO0o0o00/blocktopograph</a>
+        スターやフォーク、プロジェクトへの協力、言語サポートの追加など歓迎します。
+        <b>GitHubへの貢献をお待ちしています！</b>
+        詳しい情報（ロードマップ、変更履歴、ヘルプ）はこちら：
+        <a href="http://blocktopograph.protolambda.com">blocktopograph.protolambda.com</a>。 \n
+        \n
+        データ破損に備えて、大切なMCPEワールドは必ずバックアップしてください！\n
+        注意：NBTが1チャンクでも壊れていると、Minecraftがワールド全体を読み込めないことがあります！\n
+        \n
+            このアプリは MCPE 1.9.x(beta)、1.8.x、1.7.x、1.6.x、1.5.x、1.4.x、1.2.x、1.1.x、1.0.x、0.16.x、0.15.x、0.14.x 向けにビルド・テストされています。\n
+            それより古いMCPEには対応していません。\n
+        \n
+        \n
+        <i>免責事項</i>\n
+        <b>このアプリはMinecraft、Mojang AB、Microsoftとは関係ありません。</b>\n
+        公式アプリではなく、ファンメイドのアプリです。\n
+        MinecraftはMojang ABの商標です。\n
+        注意：\n
+            &#8226; 公式のMINECRAFT製品ではありません。MOJANGの承認や提携はありません。\n
+            &#8226; このアプリは「現状のまま」提供され、いかなる保証もありません。\n
+        \n
+        \n
+        <i>使用ライブラリ</i>\n
+        &#8226; <a href="https://github.com/Clans/FloatingActionButton">FloatingActionButton</a> \n
+        &#8226; <a href="https://github.com/mithrilmania/TileView">
+                    Tileview（mithrilmaniaによるフォーク）</a> \n
+        &#8226; <a href="https://github.com/Mojang/leveldb-mcpe">leveldb-mcpe</a> \n
+            と <a href="https://github.com/mithrilmania/android-leveldb">
+                    android-leveldb（mithrilmaniaによるフォーク）</a> \n
+        \n
+        <i>GitHubのソースコード：</i>\n
+        <a href="https://github.com/mithrilmania/blocktopograph">github.com/mithrilmania/blocktopograph</a> \n
+        \n
+    </string>
+
+    <string name="app_help">アプリのドキュメントはこちら（古い可能性があります）：
+        <a href="http://blocktopograph.protolambda.com/help">
+            blocktopograph.protolambda.com/help
+        </a>。
+    </string>
+
+    <string name="app_changelog" formatted="false">
+        バージョン: <xliff:g example="0.0.1" id="version">%1$s</xliff:g>
+        <![CDATA[<br/><br/>
+        完全な変更履歴はこちら（古い情報）：
+        <a href="http://blocktopograph.protolambda.com/changelog">
+            blocktopograph.protolambda.com/changelog
+        </a>]]>
+    </string>
+
+
+    <string name="world_seed_prefix">ワールドのシード値：</string>
+
+    <string name="create_marker_info">
+        マーカーアイコン：\n
+        &#8226; default_marker、blue_marker、green_marker、red_marker \n
+        &#8226; エンティティのデータ名（大文字小文字を区別） \n
+        &#8226; ブロックのデータ名（大文字小文字を区別） \n
+    </string>
+
+    <string name="reloaded_world_list">ワールド一覧を再読み込みしました。</string>
+    <string name="could_not_find_worlds">ワールドが見つかりませんでした！</string>
+    <string name="no_read_write_access">ワールドへの読み書き権限がありません。</string>
+    <string name="storage_path_here">ストレージのパスを入力…</string>
+    <string name="open_world_custom_path">パスを指定してワールドを開く</string>
+    <string name="open">開く</string>
+    <string name="report_path_and_previous_search" formatted="false">
+        入力されたパス: <xliff:g example="/storage/emulated/0/games/com.mojang/minecraftWorlds/worldName" id="file_path">%1$s</xliff:g>\n
+        \n
+        ワールドフォルダはすでに <xliff:g example="/storage/emulated/0/games/com.mojang/minecraftWorlds/" id="file_path">%2$s</xliff:g> で検索済みです</string>
+    <string name="no_file_folder_found_at_path">そのパスにファイル／フォルダがありません！</string>
+    <string name="worldpath_is_not_directory">
+        そのパス（末尾の /level.dat は任意）はディレクトリではありません！</string>
+    <string name="no_level_dat_found">level.dat ファイルが見つかりません！</string>
+    <string name="error_opening_world">ワールドを開くときにエラーが発生しました。</string>
+    <string name="ask_close_world">このワールドを閉じますか？</string>
+    <string name="leveldb_key_here">levelDBキーを入力…</string>
+    <string name="open_nbt_from_db">DBからNBTを開く</string>
+    <string name="invalid_keyname">キー名が正しくありません。</string>
+    <string name="cannot_find_db_entry_with_name">その名前のDBエントリが見つかりません！</string>
+    <string name="failed_to_read_x_from_db" formatted="false">
+        ワールドデータベースから「<xliff:g example="very_long_DB_key" id="some_db_key">%1$s</xliff:g>」
+            を読み取れませんでした。</string>
+    <string name="no_multiplayer_data_found">マルチプレイヤーのデータが見つかりません。</string>
+    <string name="select_player">プレイヤーを選ぶ</string>
+    <string name="open_nbt">NBTを開く</string>
+    <string name="failed_read_player_from_db_with_key_x">DBのプレイヤーエントリを開けませんでした。キー：
+        <xliff:g example="player_123456790" id="player_db_key">%1$s</xliff:g></string>
+    <string name="error_cannot_open_world_close_and_try_again">
+        現在のMinecraftワールドを開けませんでした。
+        このアプリを再起動し、MCPEでワールドが開いている場合は閉じてから試してください。</string>
+    <string name="confirm_close_world">このワールドを閉じますか？</string>
+    <string name="confirm_close_nbt_editor">本当にNBTエディタを閉じますか？</string>
+    <string name="teleport_local_player">ローカルプレイヤーをテレポート</string>
+    <string name="create_custom_marker">カスタムマーカーを作成</string>
+    <string name="remove_custom_marker">マーカーを削除</string>
+    <string name="open_chunk_entity_nbt">チャンクのエンティティNBTを開く</string>
+    <string name="open_chunk_tile_entity_nbt">チャンクのタイルエンティティNBTを開く</string>
+    <string name="entity_chunk_data">エンティティのチャンクデータ</string>
+    <string name="tile_entity_chunk_data">タイルエンティティのチャンクデータ</string>
+    <string name="nbt_chunk_data">NBTチャンクデータ</string>
+    <string name="marker_info" formatted="false">
+        <xliff:g example="My awesome marker" id="marker_displayname">%1$s</xliff:g>
+        (<xliff:g example="123" id="x_coordinate">%2$d</xliff:g>,
+        <xliff:g example="42" id="y_coordinate">%3$d</xliff:g>,
+        <xliff:g example="-123" id="z_coordinate">%4$d</xliff:g>)</string>
+    <string name="teleported_player_to_xyz_dim" formatted="false">プレイヤーをテレポートしました
+        (<xliff:g example="123.4" id="x_coordinate">%1$.1f</xliff:g>,
+        <xliff:g example="42.1" id="y_coordinate">%2$.1f</xliff:g>,
+        <xliff:g example="-123.9" id="z_coordinate">%3$.1f</xliff:g>)</string>
+    <string name="failed_teleporting_player">プレイヤーのテレポートに失敗しました。</string>
+    <string name="failed_to_find_or_edit_local_player_data">
+        ローカルプレイヤーのデータが見つからないか、編集できませんでした。</string>
+    <string name="default_custom_marker_name">マイカスタムマーカー</string>
+    <string name="marker_invalid_name">マーカー名が正しくありません！</string>
+    <string name="invalid_icon_name">アイコン名が正しくありません！</string>
+    <string name="invalid_x_coordinate">マーカーのX座標が正しくありません！</string>
+    <string name="invalid_y_coordinate">マーカーのY座標が正しくありません！</string>
+    <string name="invalid_z_coordinate">マーカーのZ座標が正しくありません！</string>
+    <string name="failed_to_create_marker">エラー：マーカーを作成できませんでした。</string>
+    <string name="failed_to_load_x" formatted="false">
+        <xliff:g example="some data" id="some_data">%1$s</xliff:g> を読み込めませんでした。
+    </string>
+    <string name="nbt_editor">NBTエディタ</string>
+    <string name="data_does_not_exist_for_chunk_ask_if_create">
+        このチャンクには、この種類のデータがまだ存在しません。
+        先に存在させる必要があります。作成しますか？</string>
+    <string name="creating_and_saving_chunk_NBT_data">
+        新しいNBTチャンクデータを作成して保存しています…</string>
+    <string name="created_and_saved_chunk_NBT_data">
+        新しいNBTチャンクデータを作成して保存しました！</string>
+    <string name="failed_to_create_or_save_chunk_NBT_data">
+        エラー：新しいNBTチャンクデータを作成／保存できませんでした。</string>
+    <string name="error_could_not_open_world_details_lost_track_world">
+        エラー：ワールドの詳細を開けませんでした。ワールドを見失いました。</string>
+    <string name="error_could_not_open_world">エラー：ワールドを開けませんでした。</string>
+
+    <string name="no_level_data_available">レベルデータがありません</string>
+    <string name="worldlist_detail_world_name">ワールド名：</string>
+    <string name="worldlist_detail_world_size">ワールドのサイズ：</string>
+    <string name="worldlist_detail_gamemode">ゲームモード：</string>
+    <string name="worldlist_detail_last_played">最終プレイ：</string>
+    <string name="worldlist_detail_world_seed">ワールドのシード値：</string>
+    <string name="worldlist_detail_file_path">ファイルパス：</string>
+
+    <string name="loading_world">ワールドを読み込んでいます…</string>
+    <string name="x_is_invalid" formatted="false">
+        「<xliff:g example="something" id="something_invalid">%1$s</xliff:g>」は無効です！</string>
+    <string name="edit_cancel">キャンセル</string>
+    <string name="edit_copy">コピー</string>
+    <string name="edit_paste_overwrite">貼り付け（上書き）</string>
+    <string name="edit_paste_sub_tag">貼り付け（サブタグとして）</string>
+    <string name="edit_delete">削除</string>
+    <string name="edit_rename">名前を変更</string>
+    <string name="edit_add_sub_tag">サブタグを追加</string>
+    <string name="edit_root_add">NBTタグを追加</string>
+    <string name="edit_root_paste_sub_tag">サブタグとして貼り付け</string>
+    <string name="edit_root_remove_all">NBTタグをすべて削除</string>
+    <string name="cannot_edit_root_NBT_tag">ルートNBTタグは編集できません。</string>
+    <string name="root_NBT_options">ルートNBTのオプション</string>
+    <string name="hint_tag_name_here">タグ名を入力…</string>
+    <string name="create_nbt_tag">NBTタグを作成</string>
+    <string name="create">作成</string>
+    <string name="clipboard_is_empty">クリップボードが空です！</string>
+    <string name="confirm_delete_all_nbt_tags">本当にNBTタグをすべて削除しますか？</string>
+    <string name="delete_loud">削除する！</string>
+    <string name="failed_to_do_NBT_change">エラー：NBTの変更に失敗しました。</string>
+    <string name="nbt_tag_options">NBTタグのオプション</string>
+    <string name="clipboard_key_exists_in_compound">
+        エラー：そのキーはすでにコンパウンド内に存在します！</string>
+    <string name="error_cannot_overwrite_tag_unknow_parent_type">
+        エラー：タグを上書きできません。親NBTの種類が不明です。</string>
+    <string name="error_cannot_overwrite_in_empty_parent">
+        エラー：空の親タグ内ではNBTを上書きできません。</string>
+    <string name="error_cannot_paste_as_sub_unknown_parent_type">
+        エラー：サブタグとして貼り付けできません。親NBTの種類が不明です。</string>
+    <string name="error_cannot_remove_from_empty_list">
+        エラー：空のリストからはNBTを削除できません。</string>
+    <string name="rename_nbt_tag">NBTタグの名前を変更</string>
+    <string name="rename">名前を変更</string>
+    <string name="error_parent_already_contains_child_with_same_key">
+        エラー：親NBTタグにそのキーがすでに含まれています！</string>
+    <string name="error_key_already_exists_in_compound">
+        エラー：そのキーはすでにコンパウンド内に存在します！</string>
+    <string name="sub_tags_only_add_compound_list">
+        エラー：サブタグはコンパウンドタグとリストタグにのみ追加できます。</string>
+    <string name="no_data_changed_nothing_to_save">
+        変更されたデータがないため、保存するものはありません。</string>
+    <string name="confirm_nbt_editor_changes">
+        本当に変更を保存しますか？</string>
+    <string name="failed_find_player">プレイヤーが見つかりませんでした。</string>
+    <string name="failed_find_spawn">スポーン地点が見つかりませんでした。</string>
+    <string name="go_to_a_marker_list">マーカーへ移動：</string>
+    <string name="go_to_local_player">ローカルプレイヤーへ移動</string>
+    <string name="go_to_other_player">他のプレイヤーへ移動</string>
+    <string name="player">プレイヤー</string>
+    <string name="spawn">スポーン</string>
+    <string name="something_at_xyz_dim_float" formatted="false">
+        <xliff:g example="Steve" id="something_name">%1$s</xliff:g>
+        (<xliff:g example="123.45" id="x_coordinate">%2$.1f</xliff:g>,
+        <xliff:g example="42.122333" id="y_coordinate">%3$.1f</xliff:g>,
+        <xliff:g example="-123.987" id="z_coordinate">%4$.1f</xliff:g>)</string>
+    <string name="something_at_xyz_dim_int" formatted="false">
+        <xliff:g example="Steve" id="something_name">%1$s</xliff:g> の位置、
+        (<xliff:g example="123.45" id="x_coordinate">%2$d</xliff:g>,
+        <xliff:g example="42.122333" id="y_coordinate">%3$d</xliff:g>,
+        <xliff:g example="-123.987" id="z_coordinate">%4$d</xliff:g>)</string>
+    <string name="no_map_available">地図がありません。</string>
+    <string name="searching_for_players">マーカーを検索しています…</string>
+    <string name="failed_to_retrieve_player_data">プレイヤーデータを取得できませんでした。</string>
+    <string name="go_to_player">プレイヤーへ移動</string>
+    <string name="go_loud">移動！</string>
+    <string name="go_to_coordinate">座標へ移動</string>
+    <string name="teleported_player_to_xyz_dimension">プレイヤーをテレポートしました： </string>
+    <string name="marker_is_not_removable">このマーカーは削除できません！</string>
+    <string name="sub_chunk">サブチャンク</string>
+    <string name="choose_subchunk">サブチャンクを選ぶ（0…）：</string>
+    <string name="filter_markers">マーカーを絞り込む</string>
+    <string name="show_map">地図を表示</string>
+    <string name="structure_search">スポナー・村を探す</string>
+    <string name="structure_search_running">ワールドを検索しています…</string>
+    <string name="structure_search_none">このディメンションの生成済みチャンクに、スポナーも村も見つかりませんでした。</string>
+    <string name="structure_search_failed">検索に失敗しました。</string>
+    <string name="delete_imported_world">取り込んだワールドを削除</string>
+    <string name="delete_imported_world_confirm">取り込んだコピー「%1$s」を削除しますか？Minecraft本体のワールドには影響しません。</string>
+    <string name="delete_imported_world_failed">取り込んだワールドを削除できませんでした。</string>
+    <string name="shizuku_writeback">Minecraftへ書き戻す（Shizuku）</string>
+    <string name="shizuku_writeback_confirm">先にMinecraftを閉じてください。ゲームを起動したまま書き戻すとワールドが壊れるおそれがあります。Minecraft内の現在のワールドは自動でバックアップされます（games/com.mojang/btg_backups）。「%1$s」を書き戻しますか？</string>
+    <string name="shizuku_writeback_running">書き戻しています…</string>
+    <string name="shizuku_writeback_done">Minecraftへ書き戻しました。</string>
+    <string name="shizuku_writeback_failed">書き戻しに失敗しました。</string>
+    <string name="select_world">ワールドを選ぶ</string>
+    <string name="singleplayer_nbt">シングルプレイヤーNBT</string>
+    <string name="multiplayer_nbt">マルチプレイヤーNBT</string>
+    <string name="world_nbt">ワールドNBT</string>
+    <string name="overworld">オーバーワールド</string>
+    <string name="satellite">地表</string>
+    <string name="cave">洞窟</string>
+    <string name="slime_chunks">スライムチャンク</string>
+    <string name="heightmap">高さマップ</string>
+    <string name="biomes">バイオーム</string>
+    <string name="foliage_color">葉の色</string>
+    <string name="x_ray">X-Ray</string>
+    <string name="light">明るさ</string>
+    <string name="nether">ネザー</string>
+    <string name="map">地図</string>
+    <string name="the_end">ジ・エンド</string>
+    <string name="map_options">地図のオプション</string>
+    <string name="toggle_grid">グリッド表示を切り替え</string>
+    <string name="toggle_markers">マーカー／モブ表示を切り替え</string>
+    <string name="advanced_options">高度なオプション</string>
+    <string name="biomedata_nbt">BiomeData NBT</string>
+    <string name="overworld_nbt">Overworld NBT</string>
+    <string name="villages_nbt">Villages NBT</string>
+    <string name="portals_nbt">Portals NBT</string>
+    <string name="dimension0_nbt">dimension0 NBT</string>
+    <string name="dimension1_nbt">dimension1 NBT</string>
+    <string name="dimension2_nbt">dimension2 NBT</string>
+    <string name="autonomousentities_nbt">AutonomousEntities NBT</string>
+    <string name="open_nbt_by_name">名前でNBTを開く</string>
+
+    <string name="gamemode_survival">サバイバル</string>
+    <string name="gamemode_creative">クリエイティブ</string>
+    <string name="gamemode_adventure">アドベンチャー</string>
+    <string name="postion_2D_floats_with_chunkpos">
+        (<xliff:g example="123.4" id="x_coordinate">%1$.1f</xliff:g>,
+        <xliff:g example="-123.9" id="z_coordinate">%2$.1f</xliff:g>)
+        チャンク(<xliff:g example="123" id="x_chunk">%3$d</xliff:g>,
+        <xliff:g example="-42" id="z_chunk">%4$d</xliff:g>)</string>
+    <string name="action_teleport">テレポート！</string>
+    <string name="go_to_spawn">スポーン地点へ移動</string>
+    <string name="err_noworld_1">ワールドが見つかりません。</string>
+    <string name="err_noworld_2">
+        最近のMinecraftは、既定ではワールドをアプリ専用データ内に保存します。
+        そのため、外部ツールからはワールドにアクセスできません。
+        Minecraftで「外部」ストレージを使うよう設定してください。Minecraft→
+        設定→プロフィール→ファイルストレージの場所 で、選択肢を
+        「アプリケーション」から「外部」に変更します。
+        変更後に新しく作ったワールドはBlocktopographで開けるようになりますが、
+        既存のワールドは開けない場合があります。既存ワールドの外部への
+        移し方はWebで検索してみてください。
+    </string>
+    <string name="world_mark_neteas">[NetEase]</string>
+    <string name="world_mark_imported">[Imported]</string>
+    <string name="action_import_folder">ワールドフォルダを取り込む</string>
+    <string name="import_started">ワールドを取り込んでいます…</string>
+    <string name="action_import_shizuku">Minecraftから取り込む（Shizuku）</string>
+    <string name="shizuku_not_running">Shizukuが起動していません。Shizukuアプリをインストールして起動（ワイヤレスデバッグなど）してから、もう一度試してください。</string>
+    <string name="shizuku_permission_denied">Shizukuの許可が拒否されました</string>
+    <string name="shizuku_no_worlds">Minecraftのワールドが見つかりません。Minecraftの保存先設定が「内部」になっていると、Shizukuでも読み取れません。Minecraftの設定で「外部」に切り替えてから試してください。</string>
+    <string name="shizuku_pick_world">取り込むワールドを選ぶ</string>
+    <string name="shizuku_error">Shizukuでの取り込みに失敗しました</string>
+    <string name="import_done">%1$d 件のワールドを取り込みました</string>
+    <string name="import_none">選択したフォルダにワールド（level.dat）が見つかりません</string>
+    <string name="create_world_title">フラットワールドを作成</string>
+    <string name="create_world_name">名前：</string>
+    <string name="create_world_default_name">マイワールド</string>
+    <string name="create_world_version_aqua">1.2.13〜最新</string>
+    <string name="create_world_version">バージョン：</string>
+    <string name="create_world_layers">レイヤー：</string>
+    <string name="error_general">不明なエラーです。</string>
+    <string name="general_please_wait">お待ちください...</string>
+    <string name="edit_layer_amount">厚さ：</string>
+    <string name="edit_layer_amount_constrait">全レイヤーの厚さの合計は0以上127以下にしてください。</string>
+    <string name="edit_flat_add_layer_title">レイヤーを追加...</string>
+    <string name="edit_flat_edit_layer_title">編集</string>
+    <string name="pick_block_title">ブロックを選ぶ</string>
+    <string name="edit_flat_help">
+        "1. ブロックアイコンをドラッグして並べ替え。\n"
+        "2. 項目をタップして編集。\n"
+        "3. 「追加」ボタンでレイヤーを追加。\n"
+        "4. 左へスワイプで削除。"
+        "。"
+    </string>
+    <string name="edit_flat_atleast">レイヤーは最低1つ必要です。</string>
+    <string name="general_done">完了しました。</string>
+    <string name="general_failed">失敗しました。</string>
+    <string name="create_need_restart">作成後、ワールドはMinecraftを再起動すると表示されます。</string>
+    <string name="title_test_page">テストページ</string>
+    <string name="create_world_book_title">にゃ〜ん</string>
+    <string name="create_world_book_page_0"><!--
+        -->"\n§cようこそ〜 にゃ〜ん"<!--
+        -->"\n§rCreated by"<!--
+        -->"\n§3Blocktopograph"<!--
+        -->"\n"<!--
+        -->"\n§1Get from Play Store"<!--
+        -->"\n§5and create your"<!--
+        -->"\n§5own customized world!"<!--
+        -->"\n"<!--
+        -->"\n§rWorld generated at"<!--
+        -->"\n§d%1$s"<!--
+    --></string>
+    <string name="create_world_book_recipe_header">ワールドのレシピ：\n</string>
+    <string name="create_world_book_recipe_many">"  §r..ほかにも"</string>
+    <string name="create_world_extra_file_name">"by_Blocktopograph.txt"</string>
+    <string name="create_world_extra_file_text"><!--
+        -->"Welcome~ Meow~"<!--
+        -->"\nThe world was created by Blocktopograph,"<!--
+        -->"\nan Minecraft world editor and terrain viewer."<!--
+        -->"\nGet from Play Store and create your own customized world!"<!--
+    --></string>
+    <string name="locator_page_player">プレイヤー</string>
+    <string name="player_position_desc">%4$s の (%1$d, %2$d, %3$d) にいます</string>
+    <string name="gps_advanced_locator">高度なロケーター...</string>
+    <string name="locator_page_marker">マーカー</string>
+    <string name="locator_page_coor">座標</string>
+    <string name="gps_picer">ワールド全体の\n画像を取得</string>
+    <string name="picer_title">画像を生成</string>
+    <string name="picer_dowhat">ワールドの画像を生成します。クラッシュする場合があります。</string>
+    <string name="picer_ask_wrong_chunks">壊れているか未対応のデータがあります。スキップしますか、キャンセルしますか？</string>
+    <string name="picer_ask_old_chunks">ワールド内に古いMinecraftバージョンのデータがあります。今キャンセルして、新しいMinecraftでワールドを開くとデータが自動更新されます。これらのデータを無視することもできます。</string>
+    <string name="general_ignore">無視</string>
+    <string name="picer_button_cancel"><![CDATA[キャンセルして戻る]]></string>
+    <string name="picer_failed_corrupt">このワールドはBlocktopographで読み取れません。ゲームのバージョンが古すぎるか新しすぎる可能性があります。</string>
+    <string name="picer_failed_old">このワールドはMinecraftのバージョンが古すぎるため読み取れません。</string>
+    <string name="picer_failed_nodata">地形が見つかりません。</string>
+    <string name="picer_progress_analyzing">解析中</string>
+    <string name="picer_progress_generating">生成中</string>
+    <string name="picer_preview">プレビュー：</string>
+    <string name="picer_save">保存</string>
+    <string name="picer_save_text">画像はダウンロードフォルダに保存されます。</string>
+    <string name="picer_saved">画像を保存しました。</string>
+    <string name="general_share">共有</string>
+    <string name="picer_share_title">共有先</string>
+    <string name="picer_scale_title">縮尺を選ぶ：</string>
+    <string name="picer_warn_not_scalable">1ブロックが1ピクセルになります。小さい範囲を選ぶと、画像を大きく拡大できます。</string>
+    <string name="picer_btn_generate">生成</string>
+    <string name="func_begin_selection">選択を開始</string>
+    <string name="func_cancel_selection">選択をキャンセル</string>
+    <string name="map_sel_panel_title">選択のオプション</string>
+    <string name="map_sel_menu_sel">選択範囲</string>
+    <string name="map_sel_from_seg_1">開始 [</string>
+    <string name="map_sel_from_seg_2">,</string>
+    <string name="map_sel_from_seg_3">]</string>
+    <string name="map_sel_to">終了 [ %1$d, %2$d ]（開始と終了を含む）</string>
+    <string name="map_sel_range_seg_1">範囲</string>
+    <string name="map_sel_range_seg_2">x</string>
+    <string name="map_sel_menu_apply">適用</string>
+    <string name="map_sel_error_size_one">幅と高さは1以上にしてください。</string>
+    <string name="map_sel_menu_op">操作</string>
+    <string name="map_edit_func_lampshade">松明にランプシェード</string>
+    <string name="map_edit_lampshade_note">選択範囲内の松明にガラスのシェードを追加します。Minecraft Bedrock 1.4.x以降のワールドに対応しています。Blocktopographで変更する前に、ワールドのバックアップを取ることをおすすめします。</string>
+    <string name="map_edit_snr_find_in">検索する場所</string>
+    <string name="map_edit_snr_bg">背面</string>
+    <string name="map_edit_snr_fg">前面</string>
+    <string name="map_edit_snr_or">どちらか</string>
+    <string name="map_edit_snr_both">両方</string>
+    <string name="map_edit_snr_find_for">検索対象</string>
+    <string name="map_edit_snr_fg_slot">前面スロット：</string>
+    <string name="map_edit_snr_bg_slot">背面スロット：</string>
+    <string name="map_edit_snr_place_in">置き換え先</string>
+    <string name="map_edit_snr_and_long">前面と背面</string>
+    <string name="map_edit_func_snr">検索と置換</string>
+    <string name="map_edit_snr_ignore_subtype">サブタイプを無視</string>
+    <string name="map_edit_snr_help_background">単純な検索と置換では背面スロットを無視できます。Minecraft BE 1.4.x以降、背面スロットは他のブロックと共存する水の保存に使われますが、任意のブロックを置くこともできます。上級のマップ製作者はこの機能を活用できます。</string>
+    <string name="map_sel_warn_backup">進める前に必ずバックアップを取ってください！</string>
+    <string name="create_world_biome_id">バイオーム：</string>
+    <string name="create_world_biome_hint">バイオームの数値ID（既定は21）</string>
+    <string name="picer_scale_approxim">およそ %1$d x %2$d です。</string>
+    <string name="map_edit_func_dchunk">チャンクを削除</string>
+    <string name="map_edit_dchunk_explain">選択範囲にかかるすべてのチャンクを削除します。Minecraftが後でその範囲を再生成できますが、範囲内の進捗は失われます。Minecraftの「チャンク」が何かと、その結果を理解している場合以外は進めないでください。ネットの記事にただ従うのはやめましょう。</string>
+    <string name="map_edit_dchunk_warn_not_aligned">選択範囲がチャンク境界に合っていません。心配いりません、Blocktopographが調整します。実際に削除される範囲は選択より少し広くなり、各辺0〜15ブロック大きくなります。範囲は、含まれるチャンクごと削除しないと再生成できないためです。自動調整が気に入らなければ、キャンセルして選択範囲を自分で変えてください。</string>
+    <string name="map_edit_dchunk_posbtn_with_auto_adjust">自動調整して続ける</string>
+    <string name="open_up_warning_1">このアプリは危険です。\n編集前にバックアップを取ってください！</string>
+    <string name="map_smart_notice_too_many_markers">マーカーが多すぎます！</string>
+    <string name="map_smart_notice_too_many_markers_message">画面上のマーカー（モブなど）が多すぎます。スライドドロワーの「マーカー表示を切り替え」でオフにするか、マーカーの絞り込みを設定してください。</string>
+    <string name="map_uioption_open_drawer">ドロワーを開く</string>
+    <string name="general_got_it">分かった</string>
+    <string name="biome_pick_title">バイオームを選ぶ</string>
+    <string name="map_edit_func_chbiome">バイオームを変更</string>
+    <string name="map_edit_chbiome_for">対象</string>
+    <string name="map_edit_chbiome_all">すべて</string>
+    <string name="map_edit_chbiome_for_specific">特定のバイオーム</string>
+    <string name="map_edit_chbiome_to">変更先</string>
+    <string name="map_notice_try_selection">地図を長押しして「選択を開始」を選び、編集を試せます。</string>
+    <string name="map_picer_world_too_large">ワールドが大きすぎます</string>
+    <string name="map_picer_use_selection_instead">ワールドが大きすぎます。次のどちらかを行ってください：\n(1) PCで似たツールを使う。\n(2) ワールドの一部を選択し、選択メニューから「画像を生成」を選ぶ。</string>
+    <string name="map_picer_scale_guide">画像は大きく拡大できます。最低でも1ブロック1ピクセルです。</string>
+    <string name="map_picer_selection_too_large">選択範囲が大きすぎます</string>
+    <string name="map_picer_selection_too_large_detail">選択範囲が大きすぎます。幅と高さはどちらも %1$d ブロック以内、面積は %2$d ブロック²以内にしてください。</string>
+    <string name="map_edit_func_picer">画像を生成</string>
+    <string name="picer_preview_generating">プレビューを生成しています...</string>
+    <string name="map_locator_player_pos_unknown">位置不明</string>
+    <string name="map_dblclick_notice">画面を2回タップするとドロワーが開きます。</string>
+    <string name="some_thing_went_wrong">何か問題が起きました...</string>
+    <string name="unsatisfied_link_error_explain">申し訳ありません。問題が発生したため、このアプリを使えません。要するに、アプリの重要な部品が欠けています。\\nアプリ（apkファイル）を、すでにインストールした人から受け取りましたか？その場合、そのアプリはその人の端末向けに最適化されているため、同じ機種でも動きません。アンインストールしてGoogle Playストアから再インストールすると解決する場合があります。GitHubなどから完全版をダウンロードすることもできます。その場合は、このバージョンのアプリも削除する必要があるかもしれません。不便をおかけしますが、正規の場所からダウンロードしなかったことが原因です。\\nその状況でない場合は、原因は分かりません。</string>
+    <string name="close">閉じる</string>
+    <string name="backup_amp_restore"><![CDATA[バックアップと復元]]></string>
+    <string name="create_new_backup">新しいバックアップを作成</string>
+    <string name="caption_existing_backups">既存のバックアップ</string>
+    <string name="auto_del_backups">3日より古いバックアップを自動で削除する（バックアップが3件以下の場合は削除しない）</string>
+    <string name="auto_make_backups">ワールドを開くたびに自動でバックアップする</string>
+    <string name="backup_readme"><![CDATA[これは、Android向けMinecraftワールドエディタ＆マップビューアー「Blocktopograph」が作成・管理する、このワールドのバックアップフォルダです。ファイルを直接変更しないでください。Blocktopographから復元できなくなるおそれがあります。]]></string>
+    <string name="enable_auto_backup_note">ワールドを開くたびに、Blocktopographが新しいバックアップを作成します。少し時間がかかり、ストレージも余分に使います。</string>
+    <string name="enable_auto_backup_title">自動バックアップを有効にする</string>
+    <string name="hint_can_leave_empty">空欄でも構いません</string>
+    <string name="general_cancelled">キャンセルされました。</string>
+    <string name="restore">復元</string>
+    <string name="restore_caption">以前のバックアップを復元中</string>
+    <string name="restore_warn">バックアップ作成時点より後のワールドへの変更はすべて元に戻ります。本当に実行しますか？作業内容が消えるおそれがあるので注意してください！</string>
+    <string name="general_delete">削除</string>
+    <string name="backup_delete_caption">バックアップを削除中</string>
+    <string name="backup_delete_warn">バックアップを削除しようとしています。正しいものを選んだか確認してください。</string>
+    <string name="auto_backup_caption">自動バックアップを実行中...</string>
+    <string name="auto_backup_name">[自動]</string>
+    <string name="world_name_broken">壊れたワールド</string>
+</resources>

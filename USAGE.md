@@ -1,7 +1,8 @@
-# Blocktopograph（近代化版 v1.9.7）使い方
+# Blocktopograph（近代化版 v1.9.12）使い方
 
 Minecraft BE（Bedrock Edition）のワールドを地図のように閲覧・編集できるアプリです。
 この版は現行Androidと現在のMinecraft BE形式で動くよう手直ししたものです。
+端末の言語が日本語なら、アプリの表示も自動で日本語になります。
 
 ## インストール
 
