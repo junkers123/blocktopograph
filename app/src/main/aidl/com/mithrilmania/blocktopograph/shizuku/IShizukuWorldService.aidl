@@ -22,4 +22,12 @@ interface IShizukuWorldService {
      * returned descriptor and must close it.
      */
     ParcelFileDescriptor openWorldZip(String folderName) = 2;
+
+    /**
+     * Receives a zip archive of a world on the given descriptor (read end
+     * of a pipe the caller writes to) and installs it as the named world
+     * folder, after backing the current folder up next to the worlds
+     * folder (btg_backups). Returns true on success.
+     */
+    boolean writeWorld(String folderName, in ParcelFileDescriptor zipIn) = 3;
 }

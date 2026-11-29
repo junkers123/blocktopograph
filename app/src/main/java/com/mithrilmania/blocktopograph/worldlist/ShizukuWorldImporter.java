@@ -66,7 +66,7 @@ public final class ShizukuWorldImporter {
                 .daemon(false)
                 .processNameSuffix("shizuku")
                 .debuggable(BuildConfig.DEBUG)
-                .version(1);
+                .version(2);
     }
 
     public static void start(@NonNull Context context, @NonNull Callback callback) {

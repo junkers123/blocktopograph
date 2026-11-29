@@ -97,6 +97,143 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
         }
     }
 
+    @Override
+    public boolean writeWorld(String folderName, ParcelFileDescriptor zipIn) {
+        if (zipIn == null) return false;
+        if (folderName == null || folderName.contains("/") || folderName.contains("..")) {
+            closeQuietly(zipIn);
+            return false;
+        }
+
+        // Target root: the one already holding this world, else the
+        // primary (Android/data) location.
+        File root = null;
+        for (String rootPath : WORLDS_DIRS) {
+            File candidate = new File(rootPath);
+            if (new File(candidate, folderName).isDirectory()) {
+                root = candidate;
+                break;
+            }
+        }
+        if (root == null) root = new File(WORLDS_DIRS[0]);
+        File mojangDir = root.getParentFile();
+        if (mojangDir == null) {
+            closeQuietly(zipIn);
+            return false;
+        }
+        File target = new File(root, folderName);
+        File tmp = new File(mojangDir, ".btg_tmp_" + folderName);
+        File backup = null;
+        boolean swapped = false;
+        try {
+            deleteTree(tmp);
+            if (!tmp.mkdirs()) {
+                closeQuietly(zipIn);
+                return false;
+            }
+            try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(zipIn)) {
+                extractZip(in, tmp);
+            }
+            if (!new File(tmp, "level.dat").isFile()) return false;
+
+            if (!root.exists() && !root.mkdirs()) return false;
+            if (target.isDirectory()) {
+                String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss",
+                        java.util.Locale.US).format(new java.util.Date());
+                File backupDir = new File(mojangDir, "btg_backups");
+                backup = new File(backupDir, folderName + "-" + stamp);
+                if (!backupDir.exists() && !backupDir.mkdirs()) return false;
+                if (!target.renameTo(backup)) {
+                    copyTree(target, backup);
+                    deleteTree(target);
+                }
+            }
+            if (!tmp.renameTo(target)) {
+                copyTree(tmp, target);
+                deleteTree(tmp);
+            }
+            swapped = new File(target, "level.dat").isFile();
+            return swapped;
+        } catch (Exception e) {
+            // Best effort: put the backup back if the swap did not finish.
+            if (!swapped && backup != null && backup.isDirectory() && !target.isDirectory()) {
+                //noinspection ResultOfMethodCallIgnored
+                backup.renameTo(target);
+            }
+            return false;
+        } finally {
+            deleteTree(tmp);
+        }
+    }
+
+    private static void closeQuietly(ParcelFileDescriptor pfd) {
+        try {
+            pfd.close();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void extractZip(InputStream in, File target) throws IOException {
+        String rootPath = target.getCanonicalPath();
+        byte[] buf = new byte[64 * 1024];
+        try (java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(in)) {
+            java.util.zip.ZipEntry entry;
+            while ((entry = zin.getNextEntry()) != null) {
+                File out = new File(target, entry.getName());
+                String outPath = out.getCanonicalPath();
+                if (!outPath.startsWith(rootPath + File.separator) && !outPath.equals(rootPath)) {
+                    throw new IOException("bad zip entry: " + entry.getName());
+                }
+                if (entry.isDirectory()) {
+                    if (!out.exists() && !out.mkdirs()) throw new IOException("mkdir failed");
+                } else {
+                    File parent = out.getParentFile();
+                    if (parent != null && !parent.exists() && !parent.mkdirs()) {
+                        throw new IOException("mkdir failed");
+                    }
+                    try (FileOutputStream os = new FileOutputStream(out)) {
+                        int len;
+                        while ((len = zin.read(buf)) != -1) {
+                            os.write(buf, 0, len);
+                        }
+                    }
+                }
+                zin.closeEntry();
+            }
+        }
+    }
+
+    private static void copyTree(File from, File to) throws IOException {
+        if (from.isDirectory()) {
+            if (!to.exists() && !to.mkdirs()) throw new IOException("mkdir failed");
+            File[] children = from.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    copyTree(child, new File(to, child.getName()));
+                }
+            }
+        } else {
+            try (InputStream in = new BufferedInputStream(new FileInputStream(from));
+                 FileOutputStream out = new FileOutputStream(to)) {
+                byte[] buf = new byte[64 * 1024];
+                int len;
+                while ((len = in.read(buf)) != -1) {
+                    out.write(buf, 0, len);
+                }
+            }
+        }
+    }
+
+    private static void deleteTree(File f) {
+        if (f == null || !f.exists()) return;
+        File[] children = f.listFiles();
+        if (children != null) {
+            for (File child : children) deleteTree(child);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        f.delete();
+    }
+
     private static void zipDir(File root, File dir, ZipOutputStream zos) throws IOException {
         File[] files = dir.listFiles();
         if (files == null) return;

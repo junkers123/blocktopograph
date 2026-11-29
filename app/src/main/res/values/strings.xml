@@ -267,6 +267,11 @@
     <string name="delete_imported_world">Delete imported world</string>
     <string name="delete_imported_world_confirm">Delete the imported copy of \"%1$s\"? The original world in Minecraft is not affected.</string>
     <string name="delete_imported_world_failed">Could not delete the imported world.</string>
+    <string name="shizuku_writeback">Write back to Minecraft (Shizuku)</string>
+    <string name="shizuku_writeback_confirm">Close Minecraft first: writing back while the game is running can corrupt the world. The current world in Minecraft is backed up automatically (games/com.mojang/btg_backups). Write back \"%1$s\"?</string>
+    <string name="shizuku_writeback_running">Writing back…</string>
+    <string name="shizuku_writeback_done">Written back to Minecraft.</string>
+    <string name="shizuku_writeback_failed">Write-back failed.</string>
     <string name="select_world">Select world</string>
     <string name="singleplayer_nbt">Singleplayer NBT</string>
     <string name="multiplayer_nbt">Multiplayer NBT</string>

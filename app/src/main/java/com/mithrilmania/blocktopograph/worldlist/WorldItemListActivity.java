@@ -74,6 +74,8 @@ public class WorldItemListActivity extends AppCompatActivity {
 
     private static final int SHIZUKU_REQUEST_CODE = 20261;
 
+    private Runnable pendingShizukuAction;
+
     private final Shizuku.OnRequestPermissionResultListener shizukuPermissionListener =
             new Shizuku.OnRequestPermissionResultListener() {
                 @Override
@@ -81,15 +83,20 @@ public class WorldItemListActivity extends AppCompatActivity {
                     Shizuku.removeRequestPermissionResultListener(this);
                     if (requestCode != SHIZUKU_REQUEST_CODE) return;
                     if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                        startShizukuImport();
+                        Runnable action = pendingShizukuAction;
+                        pendingShizukuAction = null;
+                        if (action != null) action.run();
+                        else startShizukuImport();
                     } else {
+                        pendingShizukuAction = null;
                         Snackbar.make(getWindow().getDecorView(),
                                 R.string.shizuku_permission_denied, Snackbar.LENGTH_LONG).show();
                     }
                 }
             };
 
-    private void startShizukuImport() {
+    /** Runs the action once Shizuku is up and permission is granted. */
+    private void runWithShizuku(Runnable action) {
         boolean binderAlive;
         try {
             binderAlive = Shizuku.pingBinder();
@@ -110,6 +117,7 @@ public class WorldItemListActivity extends AppCompatActivity {
                             R.string.shizuku_permission_denied, Snackbar.LENGTH_LONG).show();
                     return;
                 }
+                pendingShizukuAction = action;
                 Shizuku.addRequestPermissionResultListener(shizukuPermissionListener);
                 Shizuku.requestPermission(SHIZUKU_REQUEST_CODE);
                 return;
@@ -120,22 +128,28 @@ public class WorldItemListActivity extends AppCompatActivity {
                     R.string.shizuku_not_running, Snackbar.LENGTH_LONG).show();
             return;
         }
-        Snackbar.make(getWindow().getDecorView(), R.string.import_started, Snackbar.LENGTH_SHORT).show();
-        ShizukuWorldImporter.start(this, new ShizukuWorldImporter.Callback() {
-            @Override
-            public void onImported(int count) {
-                worldItemAdapter.enable();
-                worldItemAdapter.loadWorldList();
-                Snackbar.make(getWindow().getDecorView(),
-                        count > 0 ? getString(R.string.import_done, count)
-                                : getString(R.string.import_none),
-                        Snackbar.LENGTH_LONG).show();
-            }
+        action.run();
+    }
 
-            @Override
-            public void onError(String message) {
-                Snackbar.make(getWindow().getDecorView(), message, Snackbar.LENGTH_LONG).show();
-            }
+    private void startShizukuImport() {
+        runWithShizuku(() -> {
+            Snackbar.make(getWindow().getDecorView(), R.string.import_started, Snackbar.LENGTH_SHORT).show();
+            ShizukuWorldImporter.start(this, new ShizukuWorldImporter.Callback() {
+                @Override
+                public void onImported(int count) {
+                    worldItemAdapter.enable();
+                    worldItemAdapter.loadWorldList();
+                    Snackbar.make(getWindow().getDecorView(),
+                            count > 0 ? getString(R.string.import_done, count)
+                                    : getString(R.string.import_none),
+                            Snackbar.LENGTH_LONG).show();
+                }
+
+                @Override
+                public void onError(String message) {
+                    Snackbar.make(getWindow().getDecorView(), message, Snackbar.LENGTH_LONG).show();
+                }
+            });
         });
     }
 
@@ -647,30 +661,23 @@ public class WorldItemListActivity extends AppCompatActivity {
                 }
             });
 
-            // Long-press an imported world to delete the imported copy.
-            // Worlds outside imported_worlds belong to the game itself and
-            // are never offered for deletion here.
+            // Long-press an imported world: write it back to Minecraft or
+            // delete the imported copy. Worlds outside imported_worlds
+            // belong to the game itself and get no long-press action here.
             holder.mView.setOnLongClickListener(v -> {
                 File importedDir = WorldImporter.getImportedWorldsDir(WorldItemListActivity.this);
                 File folder = holder.mWorld.worldFolder;
                 if (folder == null || folder.getParentFile() == null
                         || !folder.getParentFile().equals(importedDir)) return false;
+                String[] actions = {
+                        getString(R.string.shizuku_writeback),
+                        getString(R.string.delete_imported_world)};
                 new AlertDialog.Builder(WorldItemListActivity.this)
-                        .setTitle(R.string.delete_imported_world)
-                        .setMessage(getString(R.string.delete_imported_world_confirm,
-                                holder.mWorld.getWorldDisplayName()))
-                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                            try {
-                                FileUtils.deleteDirectory(folder);
-                                loadWorldList();
-                            } catch (Exception e) {
-                                Log.d(this, e);
-                                Toast.makeText(WorldItemListActivity.this,
-                                        R.string.delete_imported_world_failed,
-                                        Toast.LENGTH_LONG).show();
-                            }
+                        .setTitle(holder.mWorld.getWorldDisplayName())
+                        .setItems(actions, (dialog, which) -> {
+                            if (which == 0) confirmWriteBack(holder.mWorld);
+                            else confirmDeleteImported(holder.mWorld);
                         })
-                        .setNegativeButton(android.R.string.cancel, null)
                         .show();
                 return true;
             });
@@ -679,6 +686,60 @@ public class WorldItemListActivity extends AppCompatActivity {
         @Override
         public int getItemCount() {
             return mWorlds.size();
+        }
+
+        private void confirmDeleteImported(World world) {
+            new AlertDialog.Builder(WorldItemListActivity.this)
+                    .setTitle(R.string.delete_imported_world)
+                    .setMessage(getString(R.string.delete_imported_world_confirm,
+                            world.getWorldDisplayName()))
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                        try {
+                            FileUtils.deleteDirectory(world.worldFolder);
+                            loadWorldList();
+                        } catch (Exception e) {
+                            Log.d(this, e);
+                            Toast.makeText(WorldItemListActivity.this,
+                                    R.string.delete_imported_world_failed,
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void confirmWriteBack(World world) {
+            new AlertDialog.Builder(WorldItemListActivity.this)
+                    .setTitle(R.string.shizuku_writeback)
+                    .setMessage(getString(R.string.shizuku_writeback_confirm,
+                            world.getWorldDisplayName()))
+                    .setPositiveButton(android.R.string.ok, (dialog, which) ->
+                            runWithShizuku(() -> {
+                                android.app.ProgressDialog progress =
+                                        new android.app.ProgressDialog(WorldItemListActivity.this);
+                                progress.setMessage(getString(R.string.shizuku_writeback_running));
+                                progress.setCancelable(false);
+                                progress.show();
+                                ShizukuWorldExporter.start(WorldItemListActivity.this, world.worldFolder,
+                                        new ShizukuWorldExporter.Callback() {
+                                            @Override
+                                            public void onExported() {
+                                                progress.dismiss();
+                                                Toast.makeText(WorldItemListActivity.this,
+                                                        R.string.shizuku_writeback_done,
+                                                        Toast.LENGTH_LONG).show();
+                                            }
+
+                                            @Override
+                                            public void onError(String message) {
+                                                progress.dismiss();
+                                                Toast.makeText(WorldItemListActivity.this,
+                                                        message, Toast.LENGTH_LONG).show();
+                                            }
+                                        });
+                            }))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
         }
 
         class ViewHolder extends RecyclerView.ViewHolder {
