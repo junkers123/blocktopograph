@@ -32,9 +32,23 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
     // /data/media path stays writable, so it comes first.
     private static final String[] WORLDS_DIRS = {
             "/data/media/0/Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftWorlds",
+            "/mnt/pass_through/0/emulated/0/Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftWorlds",
             "/storage/emulated/0/Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftWorlds",
             "/storage/emulated/0/games/com.mojang/minecraftWorlds",
     };
+
+    /** One-line access report for every candidate root, for diagnostics. */
+    private static String rootsReport() {
+        StringBuilder sb = new StringBuilder();
+        for (String rootPath : WORLDS_DIRS) {
+            File root = new File(rootPath);
+            File parent = root.getParentFile();
+            sb.append('\n').append(rootPath)
+                    .append(" exists=").append(root.isDirectory())
+                    .append(" parentWrite=").append(parent != null && parent.canWrite());
+        }
+        return sb.toString();
+    }
 
     public ShizukuWorldService() {
     }
@@ -114,16 +128,22 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
             return "bad folder name";
         }
 
-        // Target root: the one already holding this world, else the
-        // primary (Android/data) location.
+        // Target root: prefer one that already holds this world and is
+        // writable; then any root holding it; else the primary location.
         File root = null;
+        File firstExisting = null;
         for (String rootPath : WORLDS_DIRS) {
             File candidate = new File(rootPath);
             if (new File(candidate, folderName).isDirectory()) {
-                root = candidate;
-                break;
+                if (firstExisting == null) firstExisting = candidate;
+                File parent = candidate.getParentFile();
+                if (parent != null && parent.canWrite()) {
+                    root = candidate;
+                    break;
+                }
             }
         }
+        if (root == null) root = firstExisting;
         if (root == null) root = new File(WORLDS_DIRS[0]);
         File mojangDir = root.getParentFile();
         if (mojangDir == null) {
@@ -139,7 +159,7 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
             if (!tmp.mkdirs()) {
                 closeQuietly(zipIn);
                 return "cannot create temp dir " + tmp.getPath()
-                        + " (canWrite=" + mojangDir.canWrite() + ")";
+                        + " (canWrite=" + mojangDir.canWrite() + ")" + rootsReport();
             }
             try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(zipIn)) {
                 extractZip(in, tmp);
