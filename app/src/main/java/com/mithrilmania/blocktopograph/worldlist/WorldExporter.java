@@ -34,6 +34,38 @@ public final class WorldExporter {
         return copyTree(context, srcDir, destDir);
     }
 
+    /** Zips the contents of srcDir (level.dat at the zip root) to out. */
+    public static void zipFolderTo(@NonNull File srcDir, @NonNull java.io.OutputStream out)
+            throws java.io.IOException {
+        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(
+                new java.io.BufferedOutputStream(out))) {
+            zipDir(srcDir, srcDir, zos);
+        }
+    }
+
+    private static void zipDir(@NonNull File root, @NonNull File dir,
+                               @NonNull java.util.zip.ZipOutputStream zos)
+            throws java.io.IOException {
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        byte[] buf = new byte[64 * 1024];
+        for (File f : files) {
+            if (f.isDirectory()) {
+                zipDir(root, f, zos);
+            } else if (f.isFile()) {
+                String rel = root.toURI().relativize(f.toURI()).getPath();
+                zos.putNextEntry(new java.util.zip.ZipEntry(rel));
+                try (InputStream in = new FileInputStream(f)) {
+                    int len;
+                    while ((len = in.read(buf)) != -1) {
+                        zos.write(buf, 0, len);
+                    }
+                }
+                zos.closeEntry();
+            }
+        }
+    }
+
     private static boolean copyTree(@NonNull Context context, @NonNull File src,
                                     @NonNull DocumentFile dest) {
         File[] children = src.listFiles();

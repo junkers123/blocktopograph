@@ -74,8 +74,10 @@ public class WorldItemListActivity extends AppCompatActivity {
 
     private static final int SHIZUKU_REQUEST_CODE = 20261;
     private static final int REQUEST_CODE_EXPORT_TREE = 20263;
+    private static final int REQUEST_CODE_MCWORLD = 20264;
 
     private World pendingExportWorld;
+    private World pendingMcworldWorld;
 
     private Runnable pendingShizukuAction;
 
@@ -317,6 +319,13 @@ public class WorldItemListActivity extends AppCompatActivity {
                         exportWorldTo(world, treeUri);
                     }
                     return;
+                case REQUEST_CODE_MCWORLD:
+                    if (data != null && data.getData() != null && pendingMcworldWorld != null) {
+                        World world = pendingMcworldWorld;
+                        pendingMcworldWorld = null;
+                        exportMcworldTo(world, data.getData());
+                    }
+                    return;
             }
         }
         super.onActivityResult(requestCode, resultCode, data);
@@ -329,6 +338,43 @@ public class WorldItemListActivity extends AppCompatActivity {
                 | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         startActivityForResult(intent, REQUEST_CODE_EXPORT_TREE);
+    }
+
+    private void startMcworldPicker(@NonNull World world) {
+        pendingMcworldWorld = world;
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/zip");
+        String name = world.getWorldDisplayName()
+                .replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+        if (name.isEmpty()) name = "world";
+        intent.putExtra(Intent.EXTRA_TITLE, name + ".mcworld");
+        startActivityForResult(intent, REQUEST_CODE_MCWORLD);
+    }
+
+    private void exportMcworldTo(@NonNull World world, @NonNull Uri destUri) {
+        android.app.ProgressDialog progress = new android.app.ProgressDialog(this);
+        progress.setMessage(getString(R.string.export_running));
+        progress.setCancelable(false);
+        progress.show();
+        new Thread(() -> {
+            boolean ok;
+            try (java.io.OutputStream os = getContentResolver().openOutputStream(destUri, "w")) {
+                if (os == null) throw new java.io.IOException("no output stream");
+                WorldExporter.zipFolderTo(world.worldFolder, os);
+                ok = true;
+            } catch (Exception e) {
+                Log.d(this, e);
+                ok = false;
+            }
+            boolean success = ok;
+            runOnUiThread(() -> {
+                progress.dismiss();
+                Toast.makeText(this,
+                        success ? R.string.mcworld_done : R.string.export_failed,
+                        Toast.LENGTH_LONG).show();
+            });
+        }).start();
     }
 
     private void exportWorldTo(@NonNull World world, @NonNull Uri treeUri) {
@@ -723,12 +769,14 @@ public class WorldItemListActivity extends AppCompatActivity {
                 String[] actions = {
                         getString(R.string.shizuku_writeback),
                         getString(R.string.export_world),
+                        getString(R.string.mcworld_export),
                         getString(R.string.delete_imported_world)};
                 new AlertDialog.Builder(WorldItemListActivity.this)
                         .setTitle(holder.mWorld.getWorldDisplayName())
                         .setItems(actions, (dialog, which) -> {
                             if (which == 0) confirmWriteBack(holder.mWorld);
                             else if (which == 1) startExportFolderPicker(holder.mWorld);
+                            else if (which == 2) startMcworldPicker(holder.mWorld);
                             else confirmDeleteImported(holder.mWorld);
                         })
                         .show();
