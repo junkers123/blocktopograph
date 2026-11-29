@@ -23,8 +23,13 @@ import java.util.zip.ZipOutputStream;
  */
 public class ShizukuWorldService extends IShizukuWorldService.Stub {
 
-    private static final String WORLDS_DIR =
-            "/storage/emulated/0/Android/data/com.mojang.minecraftpe/files/games/com.mojang/worlds";
+    // Bedrock keeps worlds in a folder named "minecraftWorlds". The
+    // Android/data location is used when Minecraft's storage setting is
+    // "External"; the legacy location predates the Android/data move.
+    private static final String[] WORLDS_DIRS = {
+            "/storage/emulated/0/Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftWorlds",
+            "/storage/emulated/0/games/com.mojang/minecraftWorlds",
+    };
 
     public ShizukuWorldService() {
     }
@@ -36,21 +41,23 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
 
     @Override
     public String[] listWorlds() {
-        File root = new File(WORLDS_DIR);
-        File[] dirs = root.listFiles(File::isDirectory);
-        if (dirs == null) return new String[0];
         List<String> out = new ArrayList<>();
-        for (File dir : dirs) {
-            if (!new File(dir, "level.dat").isFile()) continue;
-            String display = dir.getName();
-            File nameFile = new File(dir, "levelname.txt");
-            try {
-                String text = new String(Files.readAllBytes(nameFile.toPath()),
-                        StandardCharsets.UTF_8).trim();
-                if (!text.isEmpty()) display = text;
-            } catch (Exception ignored) {
+        for (String rootPath : WORLDS_DIRS) {
+            File root = new File(rootPath);
+            File[] dirs = root.listFiles(File::isDirectory);
+            if (dirs == null) continue;
+            for (File dir : dirs) {
+                if (!new File(dir, "level.dat").isFile()) continue;
+                String display = dir.getName();
+                File nameFile = new File(dir, "levelname.txt");
+                try {
+                    String text = new String(Files.readAllBytes(nameFile.toPath()),
+                            StandardCharsets.UTF_8).trim();
+                    if (!text.isEmpty()) display = text;
+                } catch (Exception ignored) {
+                }
+                out.add(dir.getName() + "\t" + display);
             }
-            out.add(dir.getName() + "\t" + display);
         }
         return out.toArray(new String[0]);
     }
@@ -61,8 +68,16 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
         if (folderName == null || folderName.contains("/") || folderName.contains("..")) {
             return null;
         }
-        File world = new File(WORLDS_DIR, folderName);
-        if (!world.isDirectory() || !new File(world, "level.dat").isFile()) return null;
+        File found = null;
+        for (String rootPath : WORLDS_DIRS) {
+            File candidate = new File(rootPath, folderName);
+            if (candidate.isDirectory() && new File(candidate, "level.dat").isFile()) {
+                found = candidate;
+                break;
+            }
+        }
+        if (found == null) return null;
+        final File world = found;
         try {
             ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
             ParcelFileDescriptor readSide = pipe[0];
