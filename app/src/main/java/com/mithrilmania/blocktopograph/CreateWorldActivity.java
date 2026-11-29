@@ -131,12 +131,6 @@ public final class CreateWorldActivity extends AppCompatActivity {
                 canProceed = false;
                 return;
             }
-            int permission = ActivityCompat.checkSelfPermission(activity, Manifest.permission.WRITE_EXTERNAL_STORAGE);
-            if (permission != PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(activity, R.string.no_read_write_access, Toast.LENGTH_SHORT).show();
-                canProceed = false;
-                return;
-            }
             canProceed = true;
             mName = activity.mBinding.worldName.getText().toString();
             mVersion = activity.mBinding.version.getCheckedRadioButtonId();
@@ -159,8 +153,13 @@ public final class CreateWorldActivity extends AppCompatActivity {
             CreateWorldActivity activity = thiz.get();
             if (activity == null) return false;
 
-            // Make sure worlds dir exists.
-            File worldsDir = McUtil.getMinecraftWorldsDir(Environment.getExternalStorageDirectory());
+            // New worlds are created in the imported-worlds folder (app
+            // private storage, no permission needed); from there they can
+            // be opened/edited and written back to Minecraft via Shizuku.
+            // The legacy external games folder is not writable on
+            // Android 11+.
+            File worldsDir = com.mithrilmania.blocktopograph.worldlist.WorldImporter
+                    .getImportedWorldsDir(activity);
             if (!worldsDir.isDirectory()) {
                 if (!worldsDir.mkdirs()) return false;
             }

@@ -274,8 +274,13 @@ public class WorldItemListActivity extends AppCompatActivity {
         // access to other apps' world folders; worlds picked through the
         // system folder picker are copied into internal storage instead, so
         // the list must work without those permissions.
+        // (Do not request READ/WRITE_EXTERNAL_STORAGE here: on current
+        // Android the write permission can never be granted, and the
+        // denial used to pop up a bogus "no storage access" help dialog
+        // on every launch. Nothing in the app needs it anymore: imported
+        // worlds live in app-private storage, game worlds come via
+        // Shizuku or the system folder picker.)
         worldItemAdapter.enable();
-        verifyStoragePermissions(this);
 
 
     }
