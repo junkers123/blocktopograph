@@ -98,11 +98,11 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
     }
 
     @Override
-    public boolean writeWorld(String folderName, ParcelFileDescriptor zipIn) {
-        if (zipIn == null) return false;
+    public String writeWorld(String folderName, ParcelFileDescriptor zipIn) {
+        if (zipIn == null) return "no stream";
         if (folderName == null || folderName.contains("/") || folderName.contains("..")) {
             closeQuietly(zipIn);
-            return false;
+            return "bad folder name";
         }
 
         // Target root: the one already holding this world, else the
@@ -119,7 +119,7 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
         File mojangDir = root.getParentFile();
         if (mojangDir == null) {
             closeQuietly(zipIn);
-            return false;
+            return "no parent dir";
         }
         File target = new File(root, folderName);
         File tmp = new File(mojangDir, ".btg_tmp_" + folderName);
@@ -129,38 +129,51 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
             deleteTree(tmp);
             if (!tmp.mkdirs()) {
                 closeQuietly(zipIn);
-                return false;
+                return "cannot create temp dir " + tmp.getPath()
+                        + " (canWrite=" + mojangDir.canWrite() + ")";
             }
             try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(zipIn)) {
                 extractZip(in, tmp);
+            } catch (Exception e) {
+                return "unzip failed: " + e;
             }
-            if (!new File(tmp, "level.dat").isFile()) return false;
+            if (!new File(tmp, "level.dat").isFile()) return "no level.dat in received world";
 
-            if (!root.exists() && !root.mkdirs()) return false;
+            if (!root.exists() && !root.mkdirs()) return "cannot create worlds dir";
             if (target.isDirectory()) {
                 String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss",
                         java.util.Locale.US).format(new java.util.Date());
                 File backupDir = new File(mojangDir, "btg_backups");
                 backup = new File(backupDir, folderName + "-" + stamp);
-                if (!backupDir.exists() && !backupDir.mkdirs()) return false;
+                if (!backupDir.exists() && !backupDir.mkdirs()) {
+                    return "cannot create backup dir " + backupDir.getPath();
+                }
                 if (!target.renameTo(backup)) {
-                    copyTree(target, backup);
-                    deleteTree(target);
+                    try {
+                        copyTree(target, backup);
+                        deleteTree(target);
+                    } catch (Exception e) {
+                        return "backup failed: " + e;
+                    }
                 }
             }
             if (!tmp.renameTo(target)) {
-                copyTree(tmp, target);
-                deleteTree(tmp);
+                try {
+                    copyTree(tmp, target);
+                    deleteTree(tmp);
+                } catch (Exception e) {
+                    return "install failed: " + e;
+                }
             }
             swapped = new File(target, "level.dat").isFile();
-            return swapped;
+            return swapped ? null : "installed but level.dat missing";
         } catch (Exception e) {
             // Best effort: put the backup back if the swap did not finish.
             if (!swapped && backup != null && backup.isDirectory() && !target.isDirectory()) {
                 //noinspection ResultOfMethodCallIgnored
                 backup.renameTo(target);
             }
-            return false;
+            return "error: " + e;
         } finally {
             deleteTree(tmp);
         }

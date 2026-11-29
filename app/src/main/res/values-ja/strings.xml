@@ -265,6 +265,10 @@
     <string name="shizuku_writeback_running">書き戻しています…</string>
     <string name="shizuku_writeback_done">Minecraftへ書き戻しました。</string>
     <string name="shizuku_writeback_failed">書き戻しに失敗しました。</string>
+    <string name="export_world">フォルダへエクスポート</string>
+    <string name="export_running">エクスポートしています…</string>
+    <string name="export_done">選択したフォルダへエクスポートしました。</string>
+    <string name="export_failed">エクスポートに失敗しました。</string>
     <string name="select_world">ワールドを選ぶ</string>
     <string name="singleplayer_nbt">シングルプレイヤーNBT</string>
     <string name="multiplayer_nbt">マルチプレイヤーNBT</string>

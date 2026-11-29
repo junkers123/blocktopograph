@@ -73,6 +73,9 @@ public class WorldItemListActivity extends AppCompatActivity {
             new ActivityResultContracts.OpenDocumentTree(), this::onImportFolderPicked);
 
     private static final int SHIZUKU_REQUEST_CODE = 20261;
+    private static final int REQUEST_CODE_EXPORT_TREE = 20263;
+
+    private World pendingExportWorld;
 
     private Runnable pendingShizukuAction;
 
@@ -300,9 +303,56 @@ public class WorldItemListActivity extends AppCompatActivity {
                 case REQUEST_CODE_CREATE_WORLD:
                     worldItemAdapter.loadWorldList();
                     return;
+                case REQUEST_CODE_EXPORT_TREE:
+                    if (data != null && data.getData() != null && pendingExportWorld != null) {
+                        Uri treeUri = data.getData();
+                        try {
+                            getContentResolver().takePersistableUriPermission(treeUri,
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                        } catch (Exception ignored) {
+                        }
+                        World world = pendingExportWorld;
+                        pendingExportWorld = null;
+                        exportWorldTo(world, treeUri);
+                    }
+                    return;
             }
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private void startExportFolderPicker(@NonNull World world) {
+        pendingExportWorld = world;
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(intent, REQUEST_CODE_EXPORT_TREE);
+    }
+
+    private void exportWorldTo(@NonNull World world, @NonNull Uri treeUri) {
+        android.app.ProgressDialog progress = new android.app.ProgressDialog(this);
+        progress.setMessage(getString(R.string.export_running));
+        progress.setCancelable(false);
+        progress.show();
+        new Thread(() -> {
+            boolean ok;
+            try {
+                DocumentFile root = DocumentFile.fromTreeUri(this, treeUri);
+                ok = root != null && WorldExporter.exportWorld(this, world.worldFolder, root);
+            } catch (Exception e) {
+                Log.d(this, e);
+                ok = false;
+            }
+            boolean success = ok;
+            runOnUiThread(() -> {
+                progress.dismiss();
+                Toast.makeText(this,
+                        success ? R.string.export_done : R.string.export_failed,
+                        Toast.LENGTH_LONG).show();
+            });
+        }).start();
     }
 
     private boolean checkPermissions(@NonNull int[] grantResults) {
@@ -615,14 +665,10 @@ public class WorldItemListActivity extends AppCompatActivity {
             //load data into view
             this.notifyDataSetChanged();
 
-            if (mWorlds.size() == 0) {
-                AlertDialog dia = new AlertDialog.Builder(WorldItemListActivity.this)
-                        .setTitle(R.string.err_noworld_1)
-                        .setView(R.layout.dialog_noworlds)
-                        .setPositiveButton(android.R.string.ok, null)
-                        .create();
-                dia.show();
-            }
+            // No "no worlds found" help dialog here anymore: game worlds
+            // are imported via Shizuku or the folder picker, so an empty
+            // game-folder scan is normal and the old storage-settings
+            // guidance only got in the way.
 
         }
 
@@ -676,11 +722,13 @@ public class WorldItemListActivity extends AppCompatActivity {
                         || !folder.getParentFile().equals(importedDir)) return false;
                 String[] actions = {
                         getString(R.string.shizuku_writeback),
+                        getString(R.string.export_world),
                         getString(R.string.delete_imported_world)};
                 new AlertDialog.Builder(WorldItemListActivity.this)
                         .setTitle(holder.mWorld.getWorldDisplayName())
                         .setItems(actions, (dialog, which) -> {
                             if (which == 0) confirmWriteBack(holder.mWorld);
+                            else if (which == 1) startExportFolderPicker(holder.mWorld);
                             else confirmDeleteImported(holder.mWorld);
                         })
                         .show();

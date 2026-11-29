@@ -69,7 +69,7 @@ public final class ShizukuWorldExporter {
                 .daemon(false)
                 .processNameSuffix("shizuku")
                 .debuggable(BuildConfig.DEBUG)
-                .version(2);
+                .version(3);
     }
 
     public static void start(@NonNull Context context, @NonNull File worldFolder,
@@ -88,7 +88,7 @@ public final class ShizukuWorldExporter {
 
     private void export() {
         new Thread(() -> {
-            boolean ok = false;
+            String error = null;
             try {
                 ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
                 ParcelFileDescriptor readSide = pipe[0];
@@ -103,18 +103,23 @@ public final class ShizukuWorldExporter {
                 });
                 writer.setDaemon(true);
                 writer.start();
-                ok = service != null
-                        && service.writeWorld(worldFolder.getName(), readSide);
+                if (service == null) {
+                    error = "service unavailable";
+                } else {
+                    error = service.writeWorld(worldFolder.getName(), readSide);
+                }
                 // No join: if the service stopped reading early, the writer
                 // unblocks when unbind() kills the service process.
                 readSide.close();
             } catch (Exception e) {
                 Log.d(this, e);
+                error = String.valueOf(e);
             }
-            boolean success = ok;
+            String failure = error;
             post(() -> {
-                if (success) finish();
-                else finishError(context.getString(R.string.shizuku_writeback_failed));
+                if (failure == null) finish();
+                else finishError(context.getString(R.string.shizuku_writeback_failed)
+                        + ": " + failure);
             });
         }).start();
     }

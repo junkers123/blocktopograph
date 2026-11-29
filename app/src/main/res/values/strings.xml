@@ -272,6 +272,10 @@
     <string name="shizuku_writeback_running">Writing back…</string>
     <string name="shizuku_writeback_done">Written back to Minecraft.</string>
     <string name="shizuku_writeback_failed">Write-back failed.</string>
+    <string name="export_world">Export to folder</string>
+    <string name="export_running">Exporting…</string>
+    <string name="export_done">Exported to the selected folder.</string>
+    <string name="export_failed">Export failed.</string>
     <string name="select_world">Select world</string>
     <string name="singleplayer_nbt">Singleplayer NBT</string>
     <string name="multiplayer_nbt">Multiplayer NBT</string>
