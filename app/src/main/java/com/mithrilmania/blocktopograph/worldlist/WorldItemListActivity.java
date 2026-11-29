@@ -786,8 +786,15 @@ public class WorldItemListActivity extends AppCompatActivity {
                                             @Override
                                             public void onError(String message) {
                                                 progress.dismiss();
-                                                Toast.makeText(WorldItemListActivity.this,
-                                                        message, Toast.LENGTH_LONG).show();
+                                                // A dialog, not a toast: the message
+                                                // names the failing step and stays
+                                                // on screen so it can be read or
+                                                // screenshotted.
+                                                new AlertDialog.Builder(WorldItemListActivity.this)
+                                                        .setTitle(R.string.shizuku_writeback_failed)
+                                                        .setMessage(message)
+                                                        .setPositiveButton(android.R.string.ok, null)
+                                                        .show();
                                             }
                                         });
                             }))
