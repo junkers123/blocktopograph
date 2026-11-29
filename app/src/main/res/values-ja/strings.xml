@@ -270,6 +270,8 @@
     <string name="export_done">選択したフォルダへエクスポートしました。</string>
     <string name="export_failed">エクスポートに失敗しました。</string>
     <string name="mcworld_export">.mcworldで書き出す</string>
+    <string name="mcworld_open">Minecraftで開く</string>
+    <string name="mcworld_open_failed">.mcworldを開けるアプリが見つかりませんでした。</string>
     <string name="mcworld_done">.mcworldで保存しました。Minecraftで開くと新しいワールドとして取り込まれます。</string>
     <string name="select_world">ワールドを選ぶ</string>
     <string name="singleplayer_nbt">シングルプレイヤーNBT</string>

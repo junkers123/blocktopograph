@@ -277,6 +277,8 @@
     <string name="export_done">Exported to the selected folder.</string>
     <string name="export_failed">Export failed.</string>
     <string name="mcworld_export">Export as .mcworld</string>
+    <string name="mcworld_open">Open in Minecraft</string>
+    <string name="mcworld_open_failed">No app could open the .mcworld file.</string>
     <string name="mcworld_done">Saved as .mcworld. Open it with Minecraft to import it as a new world.</string>
     <string name="select_world">Select world</string>
     <string name="singleplayer_nbt">Singleplayer NBT</string>

@@ -340,6 +340,55 @@ public class WorldItemListActivity extends AppCompatActivity {
         startActivityForResult(intent, REQUEST_CODE_EXPORT_TREE);
     }
 
+    /** Zips the world as a .mcworld in the cache dir and offers it to
+     *  Minecraft (or any handler) via ACTION_VIEW. Minecraft imports it
+     *  as a new world with its own permissions, which sidesteps the
+     *  Android/data write restrictions entirely. */
+    private void openInMinecraft(@NonNull World world) {
+        android.app.ProgressDialog progress = new android.app.ProgressDialog(this);
+        progress.setMessage(getString(R.string.export_running));
+        progress.setCancelable(false);
+        progress.show();
+        new Thread(() -> {
+            java.io.File outFile = null;
+            try {
+                java.io.File dir = new java.io.File(getCacheDir(), "mcworld");
+                if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("mkdir failed");
+                String name = world.getWorldDisplayName()
+                        .replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+                if (name.isEmpty()) name = "world";
+                outFile = new java.io.File(dir, name + ".mcworld");
+                try (java.io.OutputStream os = new java.io.FileOutputStream(outFile)) {
+                    WorldExporter.zipFolderTo(world.worldFolder, os);
+                }
+            } catch (Exception e) {
+                Log.d(this, e);
+                outFile = null;
+            }
+            java.io.File result = outFile;
+            runOnUiThread(() -> {
+                progress.dismiss();
+                if (result == null) {
+                    Toast.makeText(this, R.string.export_failed, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                try {
+                    Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                            this, getPackageName() + ".fileprovider", result);
+                    Intent view = new Intent(Intent.ACTION_VIEW);
+                    view.setDataAndType(uri, "application/octet-stream");
+                    view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(view,
+                            getString(R.string.mcworld_open)));
+                } catch (Exception e) {
+                    Log.d(this, e);
+                    Toast.makeText(this, R.string.mcworld_open_failed,
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        }).start();
+    }
+
     private void startMcworldPicker(@NonNull World world) {
         pendingMcworldWorld = world;
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
@@ -768,6 +817,7 @@ public class WorldItemListActivity extends AppCompatActivity {
                         || !folder.getParentFile().equals(importedDir)) return false;
                 String[] actions = {
                         getString(R.string.shizuku_writeback),
+                        getString(R.string.mcworld_open),
                         getString(R.string.export_world),
                         getString(R.string.mcworld_export),
                         getString(R.string.delete_imported_world)};
@@ -775,8 +825,9 @@ public class WorldItemListActivity extends AppCompatActivity {
                         .setTitle(holder.mWorld.getWorldDisplayName())
                         .setItems(actions, (dialog, which) -> {
                             if (which == 0) confirmWriteBack(holder.mWorld);
-                            else if (which == 1) startExportFolderPicker(holder.mWorld);
-                            else if (which == 2) startMcworldPicker(holder.mWorld);
+                            else if (which == 1) openInMinecraft(holder.mWorld);
+                            else if (which == 2) startExportFolderPicker(holder.mWorld);
+                            else if (which == 3) startMcworldPicker(holder.mWorld);
                             else confirmDeleteImported(holder.mWorld);
                         })
                         .show();
