@@ -206,8 +206,38 @@ public class WorldData {
         return players.toArray(new String[0]);
     }
 
-    public List<String> getDBKeysStartingWith(String startWith) {
+    /**
+     * Lists the chunk coordinates that hold a record of the given type in the
+     * given dimension, by scanning the LevelDB keys. Used by whole-world
+     * searches (e.g. structure finding) that cannot go through the chunk
+     * cache.
+     */
+    public List<int[]> getChunkCoordsWithData(ChunkTag type, Dimension dimension)
+            throws WorldDBException, WorldDBLoadException {
+        this.openDB();
+        List<int[]> out = new ArrayList<>();
         Iterator it = db.iterator();
+        for (it.seekToFirst(); it.isValid(); it.next()) {
+            byte[] key = it.getKey();
+            if (key == null) continue;
+            if (dimension == Dimension.OVERWORLD) {
+                if (key.length != 9 || key[8] != type.dataID) continue;
+            } else {
+                if (key.length != 13 || key[12] != type.dataID) continue;
+                if (readIntLE(key, 8) != dimension.id) continue;
+            }
+            out.add(new int[]{readIntLE(key, 0), readIntLE(key, 4)});
+        }
+        it.close();
+        return out;
+    }
+
+    private static int readIntLE(byte[] b, int off) {
+        return (b[off] & 0xff) | ((b[off + 1] & 0xff) << 8)
+                | ((b[off + 2] & 0xff) << 16) | ((b[off + 3] & 0xff) << 24);
+    }
+
+    public List<String> getDBKeysStartingWith(String startWith) {        Iterator it = db.iterator();
 
         ArrayList<String> items = new ArrayList<>();
         for (it.seekToFirst(); it.isValid(); it.next()) {

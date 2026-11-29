@@ -7,6 +7,10 @@
             android:icon="@drawable/ic_action_map_b"
             android:title="@string/show_map" />
         <item
+            android:id="@+id/nav_structure_search"
+            android:icon="@drawable/ic_action_list"
+            android:title="@string/structure_search" />
+        <item
             android:id="@+id/nav_world_select"
             android:icon="@drawable/ic_action_exit"
             android:title="@string/select_world" />

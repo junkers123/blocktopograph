@@ -260,6 +260,10 @@
     <string name="choose_subchunk">Choose a sub–chunk (0…):</string>
     <string name="filter_markers">Filter markers</string>
     <string name="show_map">Show map</string>
+    <string name="structure_search">Find spawners / villages</string>
+    <string name="structure_search_running">Searching the world…</string>
+    <string name="structure_search_none">No spawners or villages found in the generated chunks of this dimension.</string>
+    <string name="structure_search_failed">Search failed.</string>
     <string name="select_world">Select world</string>
     <string name="singleplayer_nbt">Singleplayer NBT</string>
     <string name="multiplayer_nbt">Multiplayer NBT</string>

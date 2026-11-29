@@ -29,6 +29,7 @@ import com.mithrilmania.blocktopograph.chunk.NBTChunkData;
 import com.mithrilmania.blocktopograph.databinding.ActivityWorldBinding;
 import com.mithrilmania.blocktopograph.map.Dimension;
 import com.mithrilmania.blocktopograph.map.MapFragment;
+import com.mithrilmania.blocktopograph.map.StructureFinder;
 import com.mithrilmania.blocktopograph.map.TileEntity;
 import com.mithrilmania.blocktopograph.map.marker.AbstractMarker;
 import com.mithrilmania.blocktopograph.map.renderer.MapType;
@@ -333,6 +334,9 @@ public class WorldActivity extends AppCompatActivity
         switch (id) {
             case (R.id.nav_world_show_map):
                 changeContentFragment(this::openWorldMap);
+                break;
+            case (R.id.nav_structure_search):
+                startStructureSearch();
                 break;
             case (R.id.nav_world_select):
                 //close activity; back to world selection screen
@@ -949,6 +953,71 @@ public class WorldActivity extends AppCompatActivity
     @Override
     public World getWorld() {
         return this.world;
+    }
+
+    /**
+     * Scans the whole current dimension for mob spawners and village
+     * candidates (see StructureFinder) and offers to jump to a result.
+     */
+    private void startStructureSearch() {
+        final android.app.ProgressDialog progress = new android.app.ProgressDialog(this);
+        progress.setMessage(getString(R.string.structure_search_running));
+        progress.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
+        progress.setCancelable(false);
+        progress.show();
+
+        final WorldData worldData = world.getWorldData();
+        final Dimension dimension = getDimension();
+        new Thread(() -> {
+            try {
+                StructureFinder.Result result = StructureFinder.find(worldData, dimension,
+                        (done, total) -> runOnUiThread(() -> {
+                            progress.setMax(Math.max(total, 1));
+                            progress.setProgress(done);
+                        }));
+                runOnUiThread(() -> {
+                    progress.dismiss();
+                    showStructureResults(result);
+                });
+            } catch (Exception e) {
+                Log.d(this, e);
+                runOnUiThread(() -> {
+                    progress.dismiss();
+                    Toast.makeText(this, R.string.structure_search_failed, Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
+    }
+
+    private void showStructureResults(StructureFinder.Result result) {
+        final List<String> labels = new ArrayList<>();
+        final List<int[]> targets = new ArrayList<>();
+        for (StructureFinder.Spawner s : result.spawners) {
+            String mob = s.entityId.isEmpty() ? "?" : s.entityId.replace("minecraft:", "");
+            labels.add("Spawner (" + mob + ")  X:" + s.x + " Y:" + s.y + " Z:" + s.z);
+            targets.add(new int[]{s.x, s.z});
+        }
+        for (StructureFinder.Village v : result.villages) {
+            labels.add("Village?  X:" + v.centerX + " Z:" + v.centerZ
+                    + "  (villagers:" + v.villagers + " golems:" + v.golems + " beds:" + v.beds + ")");
+            targets.add(new int[]{v.centerX, v.centerZ});
+        }
+        if (labels.isEmpty()) {
+            Toast.makeText(this, R.string.structure_search_none, Toast.LENGTH_LONG).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.structure_search)
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    final int[] t = targets.get(which);
+                    changeContentFragment(this::openWorldMap);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                            () -> {
+                                if (mapFragment != null) mapFragment.frameTo(t[0], t[1]);
+                            }, 800);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
 
