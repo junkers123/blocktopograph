@@ -126,10 +126,12 @@
             <menu>
                 <item
                     android:id="@+id/nav_map_opt_toggle_grid"
+                    android:checkable="true"
                     android:icon="@drawable/ic_grid_on"
                     android:title="@string/toggle_grid" />
                 <item
                     android:id="@+id/nav_map_opt_toggle_markers"
+                    android:checkable="true"
                     android:icon="@drawable/ic_place"
                     android:title="@string/toggle_markers" />
                 <item

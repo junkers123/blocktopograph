@@ -134,6 +134,7 @@ public class WorldActivity extends AppCompatActivity
         NavigationView navigationView = mBinding.navView;
         assert navigationView != null;
         navigationView.setNavigationItemSelectedListener(this);
+        updateToggleMenuItems(navigationView.getMenu());
 
         // Main drawer, quick access to different menus, tools and map-types.
 //        DrawerLayout drawer = mBinding.drawerLayout;
@@ -410,6 +411,7 @@ public class WorldActivity extends AppCompatActivity
             case (R.id.nav_map_opt_toggle_grid):
                 //toggle the grid
                 this.showGrid = !this.showGrid;
+                updateToggleMenuItems(mBinding.navView.getMenu());
                 //rerender tiles (tiles will render with toggled grid on it now)
                 if (this.mapFragment != null) this.mapFragment.resetTileView();
                 break;
@@ -423,6 +425,7 @@ public class WorldActivity extends AppCompatActivity
                 showMarkers = !showMarkers;
                 getPreferences(MODE_PRIVATE).edit()
                         .putBoolean(PREF_KEY_SHOW_MARKERS, showMarkers).apply();
+                updateToggleMenuItems(mBinding.navView.getMenu());
                 if (this.mapFragment != null) this.mapFragment.toggleMarkers();
                 break;
             case (R.id.nav_biomedata_nbt):
@@ -820,6 +823,23 @@ public class WorldActivity extends AppCompatActivity
     public boolean showGrid = true;
 
     public boolean showMarkers;
+
+    /** Shows the current ON/OFF state on the drawer toggle items:
+     *  checked state plus an explicit ": ON" / ": OFF" title suffix,
+     *  so the state is visible at a glance. */
+    private void updateToggleMenuItems(android.view.Menu menu) {
+        if (menu == null) return;
+        android.view.MenuItem grid = menu.findItem(R.id.nav_map_opt_toggle_grid);
+        if (grid != null) {
+            grid.setChecked(showGrid);
+            grid.setTitle(getString(R.string.toggle_grid) + (showGrid ? "：ON" : "：OFF"));
+        }
+        android.view.MenuItem markers = menu.findItem(R.id.nav_map_opt_toggle_markers);
+        if (markers != null) {
+            markers.setChecked(showMarkers);
+            markers.setTitle(getString(R.string.toggle_markers) + (showMarkers ? "：ON" : "：OFF"));
+        }
+    }
 
     @Override
     public boolean getShowGrid() {

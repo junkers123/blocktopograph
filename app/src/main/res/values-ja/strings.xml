@@ -290,8 +290,8 @@
     <string name="map">地図</string>
     <string name="the_end">ジ・エンド</string>
     <string name="map_options">地図のオプション</string>
-    <string name="toggle_grid">グリッド表示を切り替え</string>
-    <string name="toggle_markers">マーカー／モブ表示を切り替え</string>
+    <string name="toggle_grid">グリッド表示</string>
+    <string name="toggle_markers">マーカー／モブ表示</string>
     <string name="advanced_options">高度なオプション</string>
     <string name="biomedata_nbt">BiomeData NBT</string>
     <string name="overworld_nbt">Overworld NBT</string>
