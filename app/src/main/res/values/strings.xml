@@ -343,6 +343,10 @@
     <string name="shizuku_permission_denied">Shizuku permission was denied</string>
     <string name="shizuku_no_worlds">No Minecraft worlds found. If Minecraft\'s storage location is set to \"Internal\", worlds cannot be read even with Shizuku; switch it to \"External\" in Minecraft\'s settings and try again.</string>
     <string name="shizuku_pick_world">Choose a world to import</string>
+    <string name="shizuku_import_exists_title">Already imported</string>
+    <string name="shizuku_import_exists_msg">This world has already been imported. Overwrite the old copy, or save the new one as a separate copy?</string>
+    <string name="shizuku_import_overwrite">Overwrite</string>
+    <string name="shizuku_import_copy">Save as copy</string>
     <string name="shizuku_error">Shizuku import failed</string>
     <string name="import_done">Imported %1$d world(s)</string>
     <string name="import_none">No world (level.dat) found in the selected folder</string>

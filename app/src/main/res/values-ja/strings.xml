@@ -333,6 +333,10 @@
     <string name="shizuku_permission_denied">Shizukuの許可が拒否されました</string>
     <string name="shizuku_no_worlds">Minecraftのワールドが見つかりません。Minecraftの保存先設定が「内部」になっていると、Shizukuでも読み取れません。Minecraftの設定で「外部」に切り替えてから試してください。</string>
     <string name="shizuku_pick_world">取り込むワールドを選ぶ</string>
+    <string name="shizuku_import_exists_title">取り込み済みです</string>
+    <string name="shizuku_import_exists_msg">このワールドはすでに取り込まれています。古いコピーを上書きしますか、別名で保存しますか？</string>
+    <string name="shizuku_import_overwrite">上書きする</string>
+    <string name="shizuku_import_copy">別名で保存</string>
     <string name="shizuku_error">Shizukuでの取り込みに失敗しました</string>
     <string name="import_done">%1$d 件のワールドを取り込みました</string>
     <string name="import_none">選択したフォルダにワールド（level.dat）が見つかりません</string>

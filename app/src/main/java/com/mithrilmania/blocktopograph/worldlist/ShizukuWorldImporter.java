@@ -121,6 +121,29 @@ public final class ShizukuWorldImporter {
     }
 
     private void importWorld(@NonNull String folderName) {
+        File destRoot = WorldImporter.getImportedWorldsDir(context);
+        File target = new File(destRoot, sanitize(folderName));
+        if (target.isDirectory()) {
+            // Already imported once: let the user choose between
+            // overwriting the old copy and keeping both.
+            new AlertDialog.Builder(context)
+                    .setTitle(R.string.shizuku_import_exists_title)
+                    .setMessage(R.string.shizuku_import_exists_msg)
+                    .setPositiveButton(R.string.shizuku_import_overwrite,
+                            (dialog, which) -> doImport(folderName, target, true))
+                    .setNeutralButton(R.string.shizuku_import_copy,
+                            (dialog, which) -> doImport(folderName,
+                                    uniqueChild(destRoot, folderName), false))
+                    .setNegativeButton(android.R.string.cancel,
+                            (dialog, which) -> finish(0))
+                    .setOnCancelListener(dialog -> finish(0))
+                    .show();
+        } else {
+            doImport(folderName, target, false);
+        }
+    }
+
+    private void doImport(@NonNull String folderName, @NonNull File target, boolean overwrite) {
         new Thread(() -> {
             boolean ok = false;
             try {
@@ -128,7 +151,7 @@ public final class ShizukuWorldImporter {
                 if (pfd != null) {
                     File destRoot = WorldImporter.getImportedWorldsDir(context);
                     if (!destRoot.exists() && !destRoot.mkdirs()) throw new IOException("mkdir failed");
-                    File target = uniqueChild(destRoot, folderName);
+                    if (overwrite) deleteTree(target);
                     try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(pfd)) {
                         extractZip(in, target);
                     }
@@ -178,9 +201,14 @@ public final class ShizukuWorldImporter {
     }
 
     @NonNull
-    private static File uniqueChild(@NonNull File parent, @NonNull String name) {
+    private static String sanitize(@NonNull String name) {
         String base = name.replaceAll("[\\\\/:*?\"<>|]", "_");
-        if (base.trim().isEmpty()) base = "world";
+        return base.trim().isEmpty() ? "world" : base;
+    }
+
+    @NonNull
+    private static File uniqueChild(@NonNull File parent, @NonNull String name) {
+        String base = sanitize(name);
         File candidate = new File(parent, base);
         int i = 1;
         while (candidate.exists()) {
