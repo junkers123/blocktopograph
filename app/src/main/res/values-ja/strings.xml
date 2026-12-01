@@ -336,6 +336,21 @@
     <string name="shizuku_import_exists_title">取り込み済みです</string>
     <string name="shizuku_import_exists_msg">このワールドはすでに取り込まれています。古いコピーを上書きしますか、別名で保存しますか？</string>
     <string name="shizuku_import_overwrite">上書きする</string>
+    <string name="privacy_promo_title">プライバシーポリシー</string>
+    <string name="privacy_promo_text"><!--
+        -->こんにちは。\n\n<!--
+        -->より良い体験のため、本サービスのご利用にあたり、開いたMinecraftワールドに関する一般的な情報（バージョン、シードなど）や、Firebaseによって自動的に収集される端末／OS関連の統計情報など、特定の情報の提供をお願いする場合があります。これらの情報は、技術的には（間接的に）個人を識別しうるものです。\n\n<!--
+        -->本アプリが利用する第三者サービスプロバイダのプライバシーポリシーへのリンク：\n<!--
+        --><a href="https://www.google.com/policies/privacy/">Google Play Services</a>\n<!--
+        --><a href="https://firebase.google.com/policies/analytics">Firebase Analytics</a>\n<!--
+        --><a href="http://try.crashlytics.com/terms/privacy-policy.pdf">Crashlytics</a>\n\n<!--
+        -->収集されたデータはすべて、これらの公に信頼されたプロバイダが提供する安全なサービス上でのみ処理されます。\n\n<!--
+        -->プライバシーポリシーの全文は<!--
+        -->こちら：<a href="https://sites.google.com/view/rbq2012-blocktopograph-privacy"><!--
+        -->Blocktopograph プライバシーポリシー</a><!--
+     --></string>
+    <string name="privacy_promo_accept_btn">同意する></string>
+    <string name="privacy_promo_reject_btn">終了</string>
     <string name="shizuku_import_copy">別名で保存</string>
     <string name="structure_spawner_label">スポナー（%1$s）  X:%2$d Y:%3$d Z:%4$d</string>
     <string name="structure_village_label">村？  X:%1$d Z:%2$d（村人:%3$d ゴーレム:%4$d ベッド:%5$d）</string>
