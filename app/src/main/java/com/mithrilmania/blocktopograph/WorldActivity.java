@@ -827,17 +827,31 @@ public class WorldActivity extends AppCompatActivity
     /** Shows the current ON/OFF state on the drawer toggle items:
      *  checked state plus an explicit ": ON" / ": OFF" title suffix,
      *  so the state is visible at a glance. */
+    private CharSequence toggleTitle(int labelRes, boolean on) {
+        String label = getString(labelRes);
+        String state = on ? "ON" : "OFF";
+        String full = label + "：" + state;
+        android.text.SpannableString ss = new android.text.SpannableString(full);
+        int start = full.length() - state.length();
+        int color = on ? 0xFF1B873B : 0xFFD93025;
+        ss.setSpan(new android.text.style.ForegroundColorSpan(color),
+                start, full.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ss.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                start, full.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return ss;
+    }
+
     private void updateToggleMenuItems(android.view.Menu menu) {
         if (menu == null) return;
         android.view.MenuItem grid = menu.findItem(R.id.nav_map_opt_toggle_grid);
         if (grid != null) {
             grid.setChecked(showGrid);
-            grid.setTitle(getString(R.string.toggle_grid) + (showGrid ? "：ON" : "：OFF"));
+            grid.setTitle(toggleTitle(R.string.toggle_grid, showGrid));
         }
         android.view.MenuItem markers = menu.findItem(R.id.nav_map_opt_toggle_markers);
         if (markers != null) {
             markers.setChecked(showMarkers);
-            markers.setTitle(getString(R.string.toggle_markers) + (showMarkers ? "：ON" : "：OFF"));
+            markers.setTitle(toggleTitle(R.string.toggle_markers, showMarkers));
         }
     }
 
