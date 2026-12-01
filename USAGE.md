@@ -1,9 +1,12 @@
-# Blocktopograph（近代化版 v1.9.30）使い方
+# Blocktopograph（近代化版 v1.9.31）使い方
 
 Minecraft BE（Bedrock Edition）のワールドを地図のように閲覧・編集できるアプリです。
 この版は現行Androidと現在のMinecraft BE形式で動くよう手直ししたものです。
 端末の言語が日本語なら、アプリの表示も自動で日本語になります。
 
+## v1.9.31 の変更点（.mcworld書き出しの拡張子修正）
+
+- .mcworld書き出しでファイル名が「〜.mcworld.zip」になってしまう問題を修正。原因は保存ダイアログに `application/zip` を指定していたことで、DocumentsUIが拡張子を補っていた。`application/octet-stream` に変更し、「〜.mcworld」のまま保存されるようにした。
 ## v1.9.30 の変更点（書き戻しテスト機能として正式化）
 
 - 書き戻しのためのフォルダ準備（旧「実験」）を**テスト機能**として正式化。メニュー名と確認ダイアログを整備した。

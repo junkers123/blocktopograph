@@ -393,7 +393,9 @@ public class WorldItemListActivity extends AppCompatActivity {
         pendingMcworldWorld = world;
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("application/zip");
+        // Not application/zip: DocumentsUI would append ".zip" to the file
+        // name (making "name.mcworld.zip"). octet-stream keeps the title.
+        intent.setType("application/octet-stream");
         String name = world.getWorldDisplayName()
                 .replaceAll("[\\\\/:*?\"<>|]", "_").trim();
         if (name.isEmpty()) name = "world";
