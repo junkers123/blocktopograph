@@ -195,6 +195,77 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
         }
     }
 
+    // The one layer the shell cannot write into is "files/games" itself:
+    // "files" is group-writable, so the shell can rename "games" aside and
+    // recreate it as a shell-owned folder (setgid keeps the group, and the
+    // group has write access). The experiment below does exactly that.
+    private static final String MC_FILES =
+            "/storage/emulated/0/Android/data/com.mojang.minecraftpe/files";
+    private static final String GAMES_DIR = MC_FILES + "/games";
+    private static final String GAMES_BACKUP = MC_FILES + "/games_bt_backup";
+
+    @Override
+    public String prepareWritableGames() {
+        StringBuilder report = new StringBuilder();
+        try {
+            report.append("id: ").append(runShell("id").trim()).append('\n');
+            if (new File(GAMES_BACKUP).exists()) {
+                report.append("ALREADY PREPARED: ").append(GAMES_BACKUP).append(" exists\n");
+                report.append(runShell("ls -ld " + q(GAMES_DIR) + " " + q(GAMES_BACKUP)));
+                return report.toString();
+            }
+            if (!new File(GAMES_DIR).isDirectory()) {
+                return report + "games folder not found: " + GAMES_DIR + "\n" + probe();
+            }
+            report.append("before:\n")
+                    .append(runShell("ls -ld " + q(MC_FILES) + " " + q(GAMES_DIR)));
+            try {
+                report.append("size: ")
+                        .append(runShell("du -sm " + q(GAMES_DIR)).trim()).append('\n');
+            } catch (Exception ignored) {
+            }
+            runShell("mv " + q(GAMES_DIR) + " " + q(GAMES_BACKUP));
+            try {
+                runShell("mkdir " + q(GAMES_DIR));
+                runShell("cp -r " + q(GAMES_BACKUP + "/.") + " " + q(GAMES_DIR));
+            } catch (Exception e) {
+                shellQuietly("rm -rf " + q(GAMES_DIR));
+                shellQuietly("mv " + q(GAMES_BACKUP) + " " + q(GAMES_DIR));
+                return report + "FAILED while copying, rolled back: " + e + "\n";
+            }
+            report.append("after:\n").append(runShell("ls -ld " + q(GAMES_DIR)
+                    + " " + q(GAMES_DIR + "/com.mojang")
+                    + " " + q(GAMES_DIR + "/com.mojang/minecraftWorlds")));
+            String worlds = runShell(
+                    "ls " + q(GAMES_DIR + "/com.mojang/minecraftWorlds")).trim();
+            report.append("worlds: ")
+                    .append(worlds.isEmpty() ? "(none)" : worlds.replace('\n', ' '))
+                    .append('\n');
+            String testDir = GAMES_DIR + "/com.mojang/minecraftWorlds/.btg_write_test";
+            runShell("mkdir " + q(testDir) + " && rmdir " + q(testDir));
+            report.append("write test: OK\n");
+            return report.toString();
+        } catch (Exception e) {
+            return report + "FAILED: " + e + "\n" + probe();
+        }
+    }
+
+    @Override
+    public String restoreGamesBackup() {
+        StringBuilder report = new StringBuilder();
+        try {
+            if (!new File(GAMES_BACKUP).isDirectory()) {
+                return "no backup found: " + GAMES_BACKUP + "\n" + probe();
+            }
+            runShell("rm -rf " + q(GAMES_DIR));
+            runShell("mv " + q(GAMES_BACKUP) + " " + q(GAMES_DIR));
+            report.append("restored:\n").append(runShell("ls -ld " + q(GAMES_DIR)));
+            return report.toString();
+        } catch (Exception e) {
+            return report + "FAILED: " + e + "\n" + probe();
+        }
+    }
+
     /** Single-quote a path for /system/bin/sh. */
     private static String q(String path) {
         return "'" + path.replace("'", "'\\''") + "'";

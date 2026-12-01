@@ -525,6 +525,14 @@ public class WorldItemListActivity extends AppCompatActivity {
                 startShizukuImport();
                 return true;
             }
+            case R.id.action_exp_prepare: {
+                runWithShizuku(() -> ShizukuGamesExperiment.confirmAndRun(this, true));
+                return true;
+            }
+            case R.id.action_exp_restore: {
+                runWithShizuku(() -> ShizukuGamesExperiment.confirmAndRun(this, false));
+                return true;
+            }
             case R.id.action_open: {
                 if (worldItemAdapter.isDisabled()) {
                     Snackbar.make(getWindow().getDecorView(), R.string.no_read_write_access, Snackbar.LENGTH_SHORT).show();

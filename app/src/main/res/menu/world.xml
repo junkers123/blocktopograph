@@ -18,6 +18,16 @@
         android:title="@string/action_import_shizuku"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_exp_prepare"
+        android:orderInCategory="103"
+        android:title="@string/exp_menu_prepare"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_exp_restore"
+        android:orderInCategory="104"
+        android:title="@string/exp_menu_restore"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_about"
         android:orderInCategory="100"
         android:title="@string/action_about"

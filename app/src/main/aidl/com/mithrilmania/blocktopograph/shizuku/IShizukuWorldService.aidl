@@ -31,4 +31,17 @@ interface IShizukuWorldService {
      * description naming the step that failed.
      */
     String writeWorld(String folderName, in ParcelFileDescriptor zipIn) = 3;
+
+    /**
+     * Experiment: replaces the Minecraft "games" folder (which the shell
+     * cannot write into) with a shell-owned copy, keeping the original as
+     * "games_bt_backup" next to it. Returns a step-by-step report.
+     */
+    String prepareWritableGames() = 4;
+
+    /**
+     * Undoes prepareWritableGames(): discards the shell-owned games folder
+     * and renames the backup back. Returns a report.
+     */
+    String restoreGamesBackup() = 5;
 }

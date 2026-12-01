@@ -17,11 +17,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -612,7 +615,7 @@ public class MapFragment extends Fragment {
 
                 AlertDialog.Builder builder = new AlertDialog.Builder(activity);
                 builder
-                        .setTitle(String.format(getString(R.string.marker_info), marker.getNamedBitmapProvider().getBitmapDisplayName(), marker.x, marker.y, marker.z))
+                        .setTitle(String.format(getString(R.string.marker_info), MarkerLabels.displayName(activity, marker.getNamedBitmapProvider()), marker.x, marker.y, marker.z))
                         .setItems(getMarkerTapOptions(), new DialogInterface.OnClickListener() {
                             @SuppressWarnings("RedundantCast")
                             public void onClick(DialogInterface dialog, int which) {
@@ -666,7 +669,7 @@ public class MapFragment extends Fragment {
 
                                                 //TODO could be improved for translation friendliness
                                                 Snackbar.make(mBinding.tileView,
-                                                        activity.getString(R.string.teleported_player_to_xyz_dimension) + newX + ";" + newY + ";" + newZ + " [" + newDimension.name + "] (" + marker.getNamedBitmapProvider().getBitmapDisplayName() + ")",
+                                                        activity.getString(R.string.teleported_player_to_xyz_dimension) + newX + ";" + newY + ";" + newZ + " [" + newDimension.name + "] (" + MarkerLabels.displayName(activity, marker.getNamedBitmapProvider()) + ")",
                                                         Snackbar.LENGTH_LONG)
                                                         .setAction(android.R.string.ok, null).show();
 
@@ -1254,13 +1257,85 @@ public class MapFragment extends Fragment {
 
         final List<BitmapChoiceListAdapter.NamedBitmapChoice> choices = new ArrayList<>(markerFilter.values());
 
-        //sort on names, nice for the user.
-        Collections.sort(choices, (a, b) -> a.namedBitmap.getNamedBitmapProvider().getBitmapDisplayName().compareTo(b.namedBitmap.getNamedBitmapProvider().getBitmapDisplayName()));
+        //group the choices by category, sorted by localized name inside
+        //each category, so the dialog reads: Creatures / Monsters /
+        //Objects & others / Blocks.
+        final java.util.Map<MarkerLabels.Category, List<BitmapChoiceListAdapter.NamedBitmapChoice>> grouped =
+                new java.util.EnumMap<>(MarkerLabels.Category.class);
+        for (BitmapChoiceListAdapter.NamedBitmapChoice choice : choices) {
+            MarkerLabels.Category cat = MarkerLabels.categoryOf(
+                    choice.namedBitmap.getNamedBitmapProvider());
+            List<BitmapChoiceListAdapter.NamedBitmapChoice> list = grouped.get(cat);
+            if (list == null) {
+                list = new ArrayList<>();
+                grouped.put(cat, list);
+            }
+            list.add(choice);
+        }
 
+        LinearLayout container = new LinearLayout(activity);
+        container.setOrientation(LinearLayout.VERTICAL);
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(container);
+
+        LayoutInflater inflater = LayoutInflater.from(activity);
+        int pad = (int) (16 * activity.getResources().getDisplayMetrics().density);
+
+        for (MarkerLabels.Category cat : MarkerLabels.Category.values()) {
+            List<BitmapChoiceListAdapter.NamedBitmapChoice> list = grouped.get(cat);
+            if (list == null || list.isEmpty()) continue;
+            Collections.sort(list, (a, b) -> MarkerLabels.displayName(activity,
+                    a.namedBitmap.getNamedBitmapProvider()).compareTo(
+                    MarkerLabels.displayName(activity, b.namedBitmap.getNamedBitmapProvider())));
+
+            //category header with all-on / all-off shortcuts
+            LinearLayout header = new LinearLayout(activity);
+            header.setOrientation(LinearLayout.HORIZONTAL);
+            header.setPadding(pad, pad / 2, pad / 2, pad / 4);
+            TextView headerText = new TextView(activity);
+            headerText.setText(MarkerLabels.categoryTitleRes(cat));
+            headerText.setTextSize(16);
+            headerText.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            headerText.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            header.addView(headerText);
+
+            final List<CheckBox> catBoxes = new ArrayList<>();
+            Button allOn = new Button(activity);
+            allOn.setText(R.string.marker_all_on);
+            allOn.setTextSize(12);
+            allOn.setOnClickListener(v -> {
+                for (CheckBox box : catBoxes) box.setChecked(true);
+            });
+            header.addView(allOn);
+            Button allOff = new Button(activity);
+            allOff.setText(R.string.marker_all_off);
+            allOff.setTextSize(12);
+            allOff.setOnClickListener(v -> {
+                for (CheckBox box : catBoxes) box.setChecked(false);
+            });
+            header.addView(allOff);
+            container.addView(header);
+
+            for (BitmapChoiceListAdapter.NamedBitmapChoice choice : list) {
+                View row = inflater.inflate(R.layout.img_name_check_list_entry, container, false);
+                ImageView img = row.findViewById(R.id.entry_img);
+                TextView text = row.findViewById(R.id.entry_text);
+                CheckBox check = row.findViewById(R.id.entry_check);
+                img.setImageBitmap(choice.namedBitmap.getNamedBitmapProvider().getBitmap());
+                text.setText(MarkerLabels.displayName(activity,
+                        choice.namedBitmap.getNamedBitmapProvider()));
+                check.setChecked(choice.enabledTemp);
+                check.setOnCheckedChangeListener((button, isChecked) -> choice.enabledTemp = isChecked);
+                row.setOnClickListener(v -> check.setChecked(!check.isChecked()));
+                catBoxes.add(check);
+                container.addView(row);
+            }
+        }
 
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.filter_markers)
-                .setAdapter(new BitmapChoiceListAdapter(activity, choices), null)
+                .setView(scroll)
                 .setCancelable(true)
                 .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> {
                     //save all the temporary states.
@@ -1469,7 +1544,7 @@ public class MapFragment extends Fragment {
             final CheckBox check = v.findViewById(R.id.entry_check);
 
             img.setImageBitmap(m.namedBitmap.getNamedBitmapProvider().getBitmap());
-            text.setText(m.namedBitmap.getNamedBitmapProvider().getBitmapDisplayName());
+            text.setText(MarkerLabels.displayName(getContext(), m.namedBitmap.getNamedBitmapProvider()));
             check.setTag(position);
             check.setChecked(m.enabledTemp);
             check.setOnCheckedChangeListener(changeListener);

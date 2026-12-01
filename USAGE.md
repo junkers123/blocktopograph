@@ -1,4 +1,4 @@
-# Blocktopograph（近代化版 v1.9.26）使い方
+# Blocktopograph（近代化版 v1.9.28）使い方
 
 Minecraft BE（Bedrock Edition）のワールドを地図のように閲覧・編集できるアプリです。
 この版は現行Androidと現在のMinecraft BE形式で動くよう手直ししたものです。
@@ -89,3 +89,8 @@ Minecraft BE（Bedrock Edition）のワールドを地図のように閲覧・�
 - versionName 1.9.7 / versionCode 1090009
 - applicationId: `rbq2012.blocktopograph`
 - ソース: https://github.com/junkers123/blocktopograph
+
+## v1.9.28の変更点
+
+- マーカーの絞り込みをカテゴリ分けしました（生き物／モンスター／もの・その他／ブロック）。カテゴリごとに「すべてON／すべてOFF」もできます。マーカー名はアプリの言語に合わせて日本語／英語で表示されます。
+- 実験機能：メニューの「実験：gamesフォルダを書き換え可能にする」で、Minecraftの games フォルダを games_bt_backup に退避し、shell所有のフォルダとして作り直します（中身はすべてコピー）。これによりShizukuでの直接書き戻しが動く可能性があります。Minecraftを完全に終了してから実行してください。おかしい場合は「実験を元に戻す」で復旧できます（実験後に進めた内容は失われます）。
