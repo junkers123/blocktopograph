@@ -4,10 +4,13 @@ import android.os.AsyncTask;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 
+import com.litl.leveldb.Iterator;
 import com.mithrilmania.blocktopograph.Log;
 import com.mithrilmania.blocktopograph.WorldActivityInterface;
+import com.mithrilmania.blocktopograph.WorldData;
 import com.mithrilmania.blocktopograph.chunk.Chunk;
 import com.mithrilmania.blocktopograph.chunk.NBTChunkData;
+import com.mithrilmania.blocktopograph.nbt.convert.DataConverter;
 import com.mithrilmania.blocktopograph.map.marker.AbstractMarker;
 import com.mithrilmania.blocktopograph.nbt.tags.CompoundTag;
 import com.mithrilmania.blocktopograph.nbt.tags.FloatTag;
@@ -53,8 +56,78 @@ public class MarkerAsyncTask extends AsyncTask<Void, AbstractMarker, Void> {
                 loadCustomMarkers(cX, cZ);
             }
         }
+        loadActorMarkers();
 
         return null;
+    }
+
+    /**
+     * Current Bedrock worlds store entities as standalone "actorprefix" records
+     * instead of per-chunk entity data (chunk tag 0x32), so scan those records
+     * once per task and publish the ones inside this task's bounds.
+     */
+    private void loadActorMarkers() {
+        try {
+            WorldActivityInterface wai = worldProvider.get();
+            if (wai == null) return;
+            WorldData worldData = wai.getWorld().getWorldData();
+            if (worldData == null || worldData.db == null) return;
+
+            byte[] prefix = "actorprefix".getBytes("UTF-8");
+            Iterator it = worldData.db.iterator();
+            for (it.seek(prefix); it.isValid(); it.next()) {
+                byte[] key = it.getKey();
+                if (key == null || key.length < prefix.length) break;
+                boolean match = true;
+                for (int i = 0; i < prefix.length; i++) {
+                    if (key[i] != prefix[i]) { match = false; break; }
+                }
+                if (!match) break;
+
+                byte[] value = it.getValue();
+                if (value == null || value.length == 0) continue;
+                List<Tag> tags;
+                try {
+                    tags = DataConverter.read(value);
+                } catch (Exception ex) {
+                    continue;
+                }
+                if (tags == null) continue;
+
+                for (Tag tag : tags) {
+                    if (!(tag instanceof CompoundTag)) continue;
+                    CompoundTag c = (CompoundTag) tag;
+
+                    Tag dimTag = c.getChildTagByKey("DimensionId");
+                    if (dimTag instanceof IntTag && ((IntTag) dimTag).getValue() != null
+                            && ((IntTag) dimTag).getValue() != dimension.id) continue;
+
+                    Tag idenTag = c.getChildTagByKey("identifier");
+                    if (!(idenTag instanceof StringTag)) continue;
+                    String identifier = ((StringTag) idenTag).getValue();
+                    if (identifier == null) continue;
+
+                    Tag posTag = c.getChildTagByKey("Pos");
+                    if (!(posTag instanceof ListTag)) continue;
+                    List<Tag> pos = ((ListTag) posTag).getValue();
+                    if (pos == null || pos.size() < 3) continue;
+                    float xf = ((FloatTag) pos.get(0)).getValue();
+                    float yf = ((FloatTag) pos.get(1)).getValue();
+                    float zf = ((FloatTag) pos.get(2)).getValue();
+
+                    if (xf < minChunkX * 16 || xf >= maxChunkX * 16
+                            || zf < minChunkZ * 16 || zf >= maxChunkZ * 16) continue;
+
+                    Entity e = Entity.getEntity(identifier);
+                    if (e == null) e = Entity.UNKNOWN;
+                    publishProgress(new AbstractMarker(Math.round(xf), Math.round(yf),
+                            Math.round(zf), dimension, e, false));
+                }
+            }
+            it.close();
+        } catch (Exception e) {
+            Log.d(this, e);
+        }
     }
 
     private void loadEntityMarkers(int chunkX, int chunkZ) {

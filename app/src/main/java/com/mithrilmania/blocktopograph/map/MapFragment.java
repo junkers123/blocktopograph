@@ -226,7 +226,7 @@ public class MapFragment extends Fragment {
                     getString(R.string.something_at_xyz_dim_float, getString(R.string.player),
                             playerPos.x, playerPos.y, playerPos.z),
                     Snackbar.LENGTH_SHORT)
-                    .setAction("Action", null).show();
+                    .setAction(android.R.string.ok, null).show();
 
             WorldActivityInterface worldProvider = this.worldProvider.get();
             if (playerPos.dimension != worldProvider.getDimension()) {
@@ -265,7 +265,7 @@ public class MapFragment extends Fragment {
                     getString(R.string.something_at_xyz_dim_int, getString(R.string.spawn),
                             spawnPos.x, spawnPos.y, spawnPos.z),
                     Snackbar.LENGTH_SHORT)
-                    .setAction("Action", null).show();
+                    .setAction(android.R.string.ok, null).show();
 
             WorldActivityInterface worldProvider = MapFragment.this.worldProvider.get();
             if (spawnPos.dimension != worldProvider.getDimension()) {
@@ -279,7 +279,7 @@ public class MapFragment extends Fragment {
         } catch (Exception e) {
             e.printStackTrace();
             Snackbar.make(view, R.string.failed_find_spawn, Snackbar.LENGTH_LONG)
-                    .setAction("Action", null).show();
+                    .setAction(android.R.string.ok, null).show();
         }
     }
 
@@ -668,7 +668,7 @@ public class MapFragment extends Fragment {
                                                 Snackbar.make(mBinding.tileView,
                                                         activity.getString(R.string.teleported_player_to_xyz_dimension) + newX + ";" + newY + ";" + newZ + " [" + newDimension.name + "] (" + marker.getNamedBitmapProvider().getBitmapDisplayName() + ")",
                                                         Snackbar.LENGTH_LONG)
-                                                        .setAction("Action", null).show();
+                                                        .setAction(android.R.string.ok, null).show();
 
                                             } else throw new Exception("Failed saving player");
 
@@ -677,7 +677,7 @@ public class MapFragment extends Fragment {
 
                                             Snackbar.make(mBinding.tileView, R.string.failed_teleporting_player,
                                                     Snackbar.LENGTH_LONG)
-                                                    .setAction("Action", null).show();
+                                                    .setAction(android.R.string.ok, null).show();
                                         }
                                         return;
                                     }
@@ -693,7 +693,7 @@ public class MapFragment extends Fragment {
                                             //only custom markers are meant to be removable
                                             Snackbar.make(mBinding.tileView, R.string.marker_is_not_removable,
                                                     Snackbar.LENGTH_LONG)
-                                                    .setAction("Action", null).show();
+                                                    .setAction(android.R.string.ok, null).show();
                                         }
                                     }
                                 }
@@ -1032,7 +1032,7 @@ public class MapFragment extends Fragment {
                     getString(isEntity ?
                             R.string.open_chunk_entity_nbt : R.string.open_chunk_tile_entity_nbt)),
                     Snackbar.LENGTH_LONG)
-                    .setAction("Action", null).show();
+                    .setAction(android.R.string.ok, null).show();
         }
     }
 
@@ -1059,7 +1059,7 @@ public class MapFragment extends Fragment {
                     void failParseSnackbarReport(int msg) {
                         Snackbar.make(container, msg,
                                 Snackbar.LENGTH_LONG)
-                                .setAction("Action", null).show();
+                                .setAction(android.R.string.ok, null).show();
                     }
 
                     @Override
@@ -1195,12 +1195,12 @@ public class MapFragment extends Fragment {
                             Snackbar.make(container,
                                     getString(R.string.teleported_player_to_xyz_dim, newX, newY, newZ),
                                     Snackbar.LENGTH_LONG)
-                                    .setAction("Action", null).show();
+                                    .setAction(android.R.string.ok, null).show();
                         } else {
                             Snackbar.make(container,
                                     R.string.failed_teleporting_player,
                                     Snackbar.LENGTH_LONG)
-                                    .setAction("Action", null).show();
+                                    .setAction(android.R.string.ok, null).show();
                         }
                     })
                     .setCancelable(true)
@@ -1211,7 +1211,7 @@ public class MapFragment extends Fragment {
             e.printStackTrace();
             Snackbar.make(container, R.string.failed_to_find_or_edit_local_player_data,
                     Snackbar.LENGTH_LONG)
-                    .setAction("Action", null).show();
+                    .setAction(android.R.string.ok, null).show();
         }
     }
 
@@ -1518,13 +1518,13 @@ public class MapFragment extends Fragment {
 
                 if (players == null) {
                     Snackbar.make(view.get(), R.string.failed_to_retrieve_player_data, Snackbar.LENGTH_LONG)
-                            .setAction("Action", null).show();
+                            .setAction(android.R.string.ok, null).show();
                     return;
                 }
 
                 if (players.length == 0) {
                     Snackbar.make(view.get(), R.string.no_multiplayer_data_found, Snackbar.LENGTH_LONG)
-                            .setAction("Action", null).show();
+                            .setAction(android.R.string.ok, null).show();
                     return;
                 }
 
@@ -1560,7 +1560,7 @@ public class MapFragment extends Fragment {
                                                     playerPos.y,
                                                     playerPos.z),
                                             Snackbar.LENGTH_LONG)
-                                            .setAction("Action", null).show();
+                                            .setAction(android.R.string.ok, null).show();
 
                                     WorldActivityInterface worldProvider = owner.get().worldProvider.get();
                                     Log.logFirebaseEvent(activity.get(), Log.CustomFirebaseEvent.GPS_LOCATE);
@@ -1573,7 +1573,7 @@ public class MapFragment extends Fragment {
 
                                 } catch (Exception e) {
                                     Snackbar.make(view.get(), e.getMessage(), Snackbar.LENGTH_LONG)
-                                            .setAction("Action", null).show();
+                                            .setAction(android.R.string.ok, null).show();
                                 }
 
                             }

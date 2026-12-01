@@ -113,7 +113,7 @@ public class WorldActivity extends AppCompatActivity
                 ? getIntent().getSerializableExtra(World.ARG_WORLD_SERIALIZED)
                 : savedInstanceState.getSerializable(World.ARG_WORLD_SERIALIZED));
         if (world == null) {
-            Toast.makeText(this, "cannot open: world == null", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.world_open_failed, Toast.LENGTH_SHORT).show();
             //WTF, try going back to the previous screen by finishing this hopeless activity...
             finish();
             //Finish does not guarantee codes below won't be executed!
@@ -472,20 +472,20 @@ public class WorldActivity extends AppCompatActivity
                                 Snackbar.make(drawer,
                                         R.string.invalid_keyname,
                                         Snackbar.LENGTH_LONG)
-                                        .setAction("Action", null).show();
+                                        .setAction(android.R.string.ok, null).show();
                             } else {
                                 try {
                                     EditableNBT dbEntry = openEditableNbtDbEntry(keyName);
                                     if (dbEntry == null) Snackbar.make(drawer,
                                             R.string.cannot_find_db_entry_with_name,
                                             Snackbar.LENGTH_LONG)
-                                            .setAction("Action", null).show();//TODO maybe add option to create it?
+                                            .setAction(android.R.string.ok, null).show();//TODO maybe add option to create it?
                                     else openNBTEditor(dbEntry);
                                 } catch (Exception e) {
                                     Snackbar.make(drawer,
                                             R.string.invalid_keyname,
                                             Snackbar.LENGTH_LONG)
-                                            .setAction("Action", null).show();
+                                            .setAction(android.R.string.ok, null).show();
                                 }
                             }
                         }))
@@ -660,7 +660,7 @@ public class WorldActivity extends AppCompatActivity
             Snackbar.make(content,
                     R.string.no_multiplayer_data_found,
                     Snackbar.LENGTH_LONG)
-                    .setAction("Action", null).show();
+                    .setAction(android.R.string.ok, null).show();
             return;
         }
 
@@ -709,7 +709,7 @@ public class WorldActivity extends AppCompatActivity
                             if (content != null) Snackbar.make(content,
                                     String.format(getString(R.string.failed_read_player_from_db_with_key_x), playerKey),
                                     Snackbar.LENGTH_LONG)
-                                    .setAction("Action", null).show();
+                                    .setAction(android.R.string.ok, null).show();
                         }
                     }
                 })
@@ -935,7 +935,7 @@ public class WorldActivity extends AppCompatActivity
     public void openNBTEditor(EditableNBT editableNBT) {
 
         if (editableNBT == null) {
-            Toast.makeText(this, "Empty data.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.empty_data, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -1014,12 +1014,12 @@ public class WorldActivity extends AppCompatActivity
         final List<int[]> targets = new ArrayList<>();
         for (StructureFinder.Spawner s : result.spawners) {
             String mob = s.entityId.isEmpty() ? "?" : s.entityId.replace("minecraft:", "");
-            labels.add("Spawner (" + mob + ")  X:" + s.x + " Y:" + s.y + " Z:" + s.z);
+            labels.add(getString(R.string.structure_spawner_label, mob, s.x, s.y, s.z));
             targets.add(new int[]{s.x, s.z});
         }
         for (StructureFinder.Village v : result.villages) {
-            labels.add("Village?  X:" + v.centerX + " Z:" + v.centerZ
-                    + "  (villagers:" + v.villagers + " golems:" + v.golems + " beds:" + v.beds + ")");
+            labels.add(getString(R.string.structure_village_label,
+                    v.centerX, v.centerZ, v.villagers, v.golems, v.beds));
             targets.add(new int[]{v.centerX, v.centerZ});
         }
         if (labels.isEmpty()) {
@@ -1065,7 +1065,7 @@ public class WorldActivity extends AppCompatActivity
             nbtChunkData.load();
         } catch (Exception e) {
             Snackbar.make(viewGroup, this.getString(R.string.failed_to_load_x, this.getString(R.string.nbt_chunk_data)), Snackbar.LENGTH_LONG)
-                    .setAction("Action", null).show();
+                    .setAction(android.R.string.ok, null).show();
             return;
         }
 
@@ -1082,11 +1082,11 @@ public class WorldActivity extends AppCompatActivity
                                     try {
                                         nbtChunkData.write();
                                         Snackbar.make(viewGroup, R.string.created_and_saved_chunk_NBT_data, Snackbar.LENGTH_LONG)
-                                                .setAction("Action", null).show();
+                                                .setAction(android.R.string.ok, null).show();
                                         WorldActivity.this.openChunkNBTEditor(chunkX, chunkZ, nbtChunkData, viewGroup);
                                     } catch (Exception e) {
                                         Snackbar.make(viewGroup, R.string.failed_to_create_or_save_chunk_NBT_data, Snackbar.LENGTH_LONG)
-                                                .setAction("Action", null).show();
+                                                .setAction(android.R.string.ok, null).show();
                                         Log.d(this, e);
                                     }
                                 }

@@ -78,7 +78,7 @@ public class WorldItemDetailFragment extends Fragment implements View.OnClickLis
         if (arguments == null || !arguments.containsKey(World.ARG_WORLD_SERIALIZED)) {
             Snackbar.make(binding.worlditemDetail,
                     R.string.error_could_not_open_world_details_lost_track_world, Snackbar.LENGTH_LONG)
-                    .setAction("Action", null).show();
+                    .setAction(android.R.string.ok, null).show();
             barTitle = activity.getString(R.string.error_could_not_open_world);
         } else {
             mWorld = (World) arguments.getSerializable(World.ARG_WORLD_SERIALIZED);

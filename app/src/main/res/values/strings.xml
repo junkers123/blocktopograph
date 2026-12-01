@@ -347,6 +347,13 @@
     <string name="shizuku_import_exists_msg">This world has already been imported. Overwrite the old copy, or save the new one as a separate copy?</string>
     <string name="shizuku_import_overwrite">Overwrite</string>
     <string name="shizuku_import_copy">Save as copy</string>
+    <string name="structure_spawner_label">Spawner (%1$s)  X:%2$d Y:%3$d Z:%4$d</string>
+    <string name="structure_village_label">Village?  X:%1$d Z:%2$d  (villagers:%3$d golems:%4$d beds:%5$d)</string>
+    <string name="nbt_load_failed_msg">Cannot load data. Close me please.</string>
+    <string name="world_open_failed">Cannot open this world.</string>
+    <string name="empty_data">Empty data.</string>
+    <string name="marker_form_name">Name: </string>
+    <string name="marker_form_icon">Icon: </string>
     <string name="shizuku_error">Shizuku import failed</string>
     <string name="import_done">Imported %1$d world(s)</string>
     <string name="import_none">No world (level.dat) found in the selected folder</string>

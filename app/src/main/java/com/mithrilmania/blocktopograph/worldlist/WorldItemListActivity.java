@@ -594,7 +594,7 @@ public class WorldItemListActivity extends AppCompatActivity {
 
                             } catch (Exception e) {
                                 Snackbar.make(getWindow().getDecorView(), R.string.error_opening_world, Snackbar.LENGTH_SHORT)
-                                        .setAction("Action", null).show();
+                                        .setAction(android.R.string.ok, null).show();
                             }
                         }
 

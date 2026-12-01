@@ -76,7 +76,7 @@ public class EditorFragment extends Fragment {
             if (getActivity() == null) return null;
             //What are you doing!
             TextView textView = new TextView(getActivity());
-            textView.setText("Cannot load data. Close me please.");
+            textView.setText(R.string.nbt_load_failed_msg);
             return textView;
         }
 
@@ -580,7 +580,7 @@ public class EditorFragment extends Fragment {
             public void onClick(final View view) {
                 if (!nbt.isModified()) {
                     Snackbar.make(view, R.string.no_data_changed_nothing_to_save, Snackbar.LENGTH_LONG)
-                            .setAction("Action", null).show();
+                            .setAction(android.R.string.ok, null).show();
                 } else {
                     new AlertDialog.Builder(activity)
                             .setTitle(R.string.nbt_editor)
@@ -590,17 +590,17 @@ public class EditorFragment extends Fragment {
                                     new DialogInterface.OnClickListener() {
                                         public void onClick(DialogInterface dialog, int whichButton) {
                                             Snackbar.make(view, "Saving NBT data...", Snackbar.LENGTH_LONG)
-                                                    .setAction("Action", null).show();
+                                                    .setAction(android.R.string.ok, null).show();
                                             if (nbt.save()) {
                                                 //nbt is not "modified" anymore, in respect to the new saved data
                                                 nbt.modified = false;
 
                                                 Snackbar.make(view, "Saved NBT data!", Snackbar.LENGTH_LONG)
-                                                        .setAction("Action", null).show();
+                                                        .setAction(android.R.string.ok, null).show();
                                                 Log.logFirebaseEvent(activity, Log.CustomFirebaseEvent.NBT_EDITOR_SAVE);
                                             } else {
                                                 Snackbar.make(view, "Error: failed to save the NBT data.", Snackbar.LENGTH_LONG)
-                                                        .setAction("Action", null).show();
+                                                        .setAction(android.R.string.ok, null).show();
                                             }
                                         }
                                     })

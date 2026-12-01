@@ -325,7 +325,7 @@
         移し方はWebで検索してみてください。
     </string>
     <string name="world_mark_neteas">[NetEase]</string>
-    <string name="world_mark_imported">[Imported]</string>
+    <string name="world_mark_imported">[取り込み]</string>
     <string name="action_import_folder">ワールドフォルダを取り込む</string>
     <string name="import_started">ワールドを取り込んでいます…</string>
     <string name="action_import_shizuku">Minecraftから取り込む（Shizuku）</string>
@@ -337,6 +337,13 @@
     <string name="shizuku_import_exists_msg">このワールドはすでに取り込まれています。古いコピーを上書きしますか、別名で保存しますか？</string>
     <string name="shizuku_import_overwrite">上書きする</string>
     <string name="shizuku_import_copy">別名で保存</string>
+    <string name="structure_spawner_label">スポナー（%1$s）  X:%2$d Y:%3$d Z:%4$d</string>
+    <string name="structure_village_label">村？  X:%1$d Z:%2$d（村人:%3$d ゴーレム:%4$d ベッド:%5$d）</string>
+    <string name="nbt_load_failed_msg">データを読み込めませんでした。閉じてください。</string>
+    <string name="world_open_failed">ワールドを開けませんでした。</string>
+    <string name="empty_data">データが空です。</string>
+    <string name="marker_form_name">名前：</string>
+    <string name="marker_form_icon">アイコン：</string>
     <string name="shizuku_error">Shizukuでの取り込みに失敗しました</string>
     <string name="import_done">%1$d 件のワールドを取り込みました</string>
     <string name="import_none">選択したフォルダにワールド（level.dat）が見つかりません</string>

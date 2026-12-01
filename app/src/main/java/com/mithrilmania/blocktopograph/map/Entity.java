@@ -207,7 +207,7 @@ public enum Entity implements NamedBitmapProviderHandle, NamedBitmapProvider {
         identifier = identifier.replace("_", "");
         for (Entity e : Entity.values()) {
             for (String dataName : e.dataNames)
-                if (dataName.toLowerCase().equals(identifier))
+                if (dataName.toLowerCase().replace("_", "").equals(identifier))
                     return e;
         }
         return Entity.UNKNOWN;
