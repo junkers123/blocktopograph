@@ -355,6 +355,9 @@
     <string name="marker_form_name">Name: </string>
     <string name="marker_form_icon">Icon: </string>
     <string name="exp_menu_prepare">Experiment: make games folder writable</string>
+    <string name="exp_menu_fixperms">Experiment: add group write permission</string>
+    <string name="exp_fix_title">Add group write permission?</string>
+    <string name="exp_fix_msg">Runs chmod -R g+w on the prepared (shell-owned) games folder, so every folder and file inside gets group write permission. Close Minecraft completely before running this.</string>
     <string name="exp_menu_restore">Experiment: restore games folder</string>
     <string name="exp_prepare_title">Make the games folder writable?</string>
     <string name="exp_prepare_msg">Experimental feature.\n\nMinecraft\'s \"games\" folder cannot be written by Shizuku (shell), which is why write-back fails. This operation renames \"games\" to \"games_bt_backup\", recreates \"games\" as a shell-owned folder and copies everything back. The original stays untouched as the backup.\n\nClose Minecraft completely before running this. After it finishes, launch Minecraft and check that your worlds open and save normally. If anything looks wrong, run \"Experiment: restore games folder\" from the same menu to put everything back.</string>

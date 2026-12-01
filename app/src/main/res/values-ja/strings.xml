@@ -360,6 +360,9 @@
     <string name="marker_form_name">名前：</string>
     <string name="marker_form_icon">アイコン：</string>
     <string name="exp_menu_prepare">実験：gamesフォルダを書き換え可能にする</string>
+    <string name="exp_menu_fixperms">実験：グループ書き込み権限を追加</string>
+    <string name="exp_fix_title">グループ書き込み権限を追加しますか</string>
+    <string name="exp_fix_msg">準備済みの（shell所有の）gamesフォルダ全体に chmod -R g+w を実行し、中のすべてのフォルダとファイルにグループ書き込み権限を付けます。実行前にMinecraftを完全に終了してください。</string>
     <string name="exp_menu_restore">実験を元に戻す</string>
     <string name="exp_prepare_title">gamesフォルダを書き換え可能にしますか</string>
     <string name="exp_prepare_msg">実験的な機能です。\n\nMinecraftの「games」フォルダにはShizuku（shell）から書き込めないため、書き戻しが失敗しています。この操作では「games」を「games_bt_backup」に名前変更し、「games」をshell所有のフォルダとして作り直して、中身をすべてコピーし戻します。元のフォルダはバックアップとしてそのまま残ります。\n\n実行前にMinecraftを完全に終了してください。完了したらMinecraftを起動し、ワールドが正常に開けて保存できるか確認してください。おかしい場合は、同じメニューの「実験を元に戻す」で元の状態に戻せます。</string>

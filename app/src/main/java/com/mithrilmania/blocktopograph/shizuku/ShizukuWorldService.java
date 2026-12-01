@@ -228,6 +228,9 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
             try {
                 runShell("mkdir " + q(GAMES_DIR));
                 runShell("cp -r " + q(GAMES_BACKUP + "/.") + " " + q(GAMES_DIR));
+                // cp keeps the source modes, which deny the group write
+                // access; the copies are shell-owned, so grant it back.
+                runShell("chmod -R g+w " + q(GAMES_DIR));
             } catch (Exception e) {
                 shellQuietly("rm -rf " + q(GAMES_DIR));
                 shellQuietly("mv " + q(GAMES_BACKUP) + " " + q(GAMES_DIR));
@@ -244,6 +247,26 @@ public class ShizukuWorldService extends IShizukuWorldService.Stub {
             String testDir = GAMES_DIR + "/com.mojang/minecraftWorlds/.btg_write_test";
             runShell("mkdir " + q(testDir) + " && rmdir " + q(testDir));
             report.append("write test: OK\n");
+            return report.toString();
+        } catch (Exception e) {
+            return report + "FAILED: " + e + "\n" + probe();
+        }
+    }
+
+    @Override
+    public String fixGroupWrite() {
+        StringBuilder report = new StringBuilder();
+        try {
+            if (!new File(GAMES_BACKUP).isDirectory()) {
+                return "not prepared: no backup at " + GAMES_BACKUP + "\n" + probe();
+            }
+            report.append("before:\n").append(runShell("ls -ld " + q(GAMES_DIR)
+                    + " " + q(GAMES_DIR + "/com.mojang")
+                    + " " + q(GAMES_DIR + "/com.mojang/minecraftWorlds")));
+            runShell("chmod -R g+w " + q(GAMES_DIR));
+            report.append("after:\n").append(runShell("ls -ld " + q(GAMES_DIR)
+                    + " " + q(GAMES_DIR + "/com.mojang")
+                    + " " + q(GAMES_DIR + "/com.mojang/minecraftWorlds")));
             return report.toString();
         } catch (Exception e) {
             return report + "FAILED: " + e + "\n" + probe();

@@ -23,8 +23,13 @@
         android:title="@string/exp_menu_prepare"
         app:showAsAction="never" />
     <item
-        android:id="@+id/action_exp_restore"
+        android:id="@+id/action_exp_fixperms"
         android:orderInCategory="104"
+        android:title="@string/exp_menu_fixperms"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_exp_restore"
+        android:orderInCategory="105"
         android:title="@string/exp_menu_restore"
         app:showAsAction="never" />
     <item

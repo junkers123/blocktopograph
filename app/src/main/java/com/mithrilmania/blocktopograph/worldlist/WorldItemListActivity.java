@@ -526,11 +526,18 @@ public class WorldItemListActivity extends AppCompatActivity {
                 return true;
             }
             case R.id.action_exp_prepare: {
-                runWithShizuku(() -> ShizukuGamesExperiment.confirmAndRun(this, true));
+                runWithShizuku(() -> ShizukuGamesExperiment.confirmAndRun(
+                        this, ShizukuGamesExperiment.MODE_PREPARE));
+                return true;
+            }
+            case R.id.action_exp_fixperms: {
+                runWithShizuku(() -> ShizukuGamesExperiment.confirmAndRun(
+                        this, ShizukuGamesExperiment.MODE_FIX_PERMS));
                 return true;
             }
             case R.id.action_exp_restore: {
-                runWithShizuku(() -> ShizukuGamesExperiment.confirmAndRun(this, false));
+                runWithShizuku(() -> ShizukuGamesExperiment.confirmAndRun(
+                        this, ShizukuGamesExperiment.MODE_RESTORE));
                 return true;
             }
             case R.id.action_open: {

@@ -28,8 +28,12 @@ import rikka.shizuku.Shizuku;
  */
 public final class ShizukuGamesExperiment {
 
+    public static final int MODE_PREPARE = 0;
+    public static final int MODE_RESTORE = 1;
+    public static final int MODE_FIX_PERMS = 2;
+
     private final Activity activity;
-    private final boolean prepare;
+    private final int mode;
     private final Shizuku.UserServiceArgs args;
     private IShizukuWorldService service;
     private ProgressDialog progress;
@@ -47,24 +51,28 @@ public final class ShizukuGamesExperiment {
         }
     };
 
-    private ShizukuGamesExperiment(@NonNull Activity activity, boolean prepare) {
+    private ShizukuGamesExperiment(@NonNull Activity activity, int mode) {
         this.activity = activity;
-        this.prepare = prepare;
+        this.mode = mode;
         this.args = new Shizuku.UserServiceArgs(
                 new ComponentName(activity.getPackageName(), ShizukuWorldService.class.getName()))
                 .daemon(false)
                 .processNameSuffix("shizuku")
                 .debuggable(BuildConfig.DEBUG)
-                .version(7);
+                .version(8);
     }
 
     /** Shows the warning dialog first; call inside runWithShizuku. */
-    public static void confirmAndRun(@NonNull Activity activity, boolean prepare) {
+    public static void confirmAndRun(@NonNull Activity activity, int mode) {
+        int title = mode == MODE_PREPARE ? R.string.exp_prepare_title
+                : mode == MODE_RESTORE ? R.string.exp_restore_title : R.string.exp_fix_title;
+        int msg = mode == MODE_PREPARE ? R.string.exp_prepare_msg
+                : mode == MODE_RESTORE ? R.string.exp_restore_msg : R.string.exp_fix_msg;
         new AlertDialog.Builder(activity)
-                .setTitle(prepare ? R.string.exp_prepare_title : R.string.exp_restore_title)
-                .setMessage(prepare ? R.string.exp_prepare_msg : R.string.exp_restore_msg)
+                .setTitle(title)
+                .setMessage(msg)
                 .setPositiveButton(R.string.exp_run, (dialog, which) ->
-                        new ShizukuGamesExperiment(activity, prepare).bind())
+                        new ShizukuGamesExperiment(activity, mode).bind())
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
@@ -86,8 +94,9 @@ public final class ShizukuGamesExperiment {
         new Thread(() -> {
             String report;
             try {
-                report = prepare ? service.prepareWritableGames()
-                        : service.restoreGamesBackup();
+                report = mode == MODE_PREPARE ? service.prepareWritableGames()
+                        : mode == MODE_RESTORE ? service.restoreGamesBackup()
+                        : service.fixGroupWrite();
                 if (report == null) report = activity.getString(R.string.shizuku_error);
             } catch (Exception e) {
                 Log.d(this, e);

@@ -44,4 +44,10 @@ interface IShizukuWorldService {
      * and renames the backup back. Returns a report.
      */
     String restoreGamesBackup() = 5;
+
+    /**
+     * Adds group write permission (chmod -R g+w) to the prepared
+     * shell-owned games folder. Returns a report.
+     */
+    String fixGroupWrite() = 6;
 }
