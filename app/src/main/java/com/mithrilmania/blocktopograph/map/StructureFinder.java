@@ -1,5 +1,6 @@
 package com.mithrilmania.blocktopograph.map;
 
+import com.litl.leveldb.Iterator;
 import com.mithrilmania.blocktopograph.WorldData;
 import com.mithrilmania.blocktopograph.chunk.ChunkTag;
 import com.mithrilmania.blocktopograph.nbt.convert.DataConverter;
@@ -79,6 +80,9 @@ public final class StructureFinder {
             scanEntities(worldData, c[0], c[1], dimension, villagePoints);
             if (progress != null && (++done % 16 == 0)) progress.onProgress(done, total);
         }
+        // Current worlds store entities as "actorprefix" records instead of
+        // per-chunk entity data (0x32 is empty), so scan those too.
+        scanActors(worldData, dimension, villagePoints);
         if (progress != null) progress.onProgress(total, total);
         result.scannedChunks = total;
 
@@ -127,7 +131,8 @@ public final class StructureFinder {
                 if (!(idTag instanceof StringTag)) continue;
                 String identifier = ((StringTag) idTag).getValue();
                 if (identifier == null) continue;
-                boolean villager = identifier.contains("villager");
+                boolean villager = identifier.contains("villager")
+                        && !identifier.contains("zombie");
                 boolean golem = identifier.equals("minecraft:iron_golem");
                 if (!villager && !golem) continue;
                 Tag posTag = e.getChildTagByKey("Pos");
@@ -141,6 +146,73 @@ public final class StructureFinder {
             }
         } catch (Exception ignored) {
             // See scanBlockEntities.
+        }
+    }
+
+    /**
+     * Scan the standalone "actorprefix" entity records (the only place
+     * current Bedrock worlds store entities) for villagers and iron golems.
+     */
+    private static void scanActors(WorldData worldData, Dimension dimension,
+                                   List<float[]> villagePoints) {
+        if (worldData.db == null) return;
+        Iterator it = null;
+        try {
+            byte[] prefix = "actorprefix".getBytes("UTF-8");
+            it = worldData.db.iterator();
+            for (it.seek(prefix); it.isValid(); it.next()) {
+                byte[] key = it.getKey();
+                if (key == null || key.length < prefix.length) break;
+                boolean match = true;
+                for (int i = 0; i < prefix.length; i++) {
+                    if (key[i] != prefix[i]) { match = false; break; }
+                }
+                if (!match) break;
+
+                byte[] value = it.getValue();
+                if (value == null || value.length == 0) continue;
+                List<Tag> tags;
+                try {
+                    tags = DataConverter.read(value);
+                } catch (Exception ex) {
+                    continue;
+                }
+                if (tags == null) continue;
+
+                for (Tag tag : tags) {
+                    if (!(tag instanceof CompoundTag)) continue;
+                    CompoundTag e = (CompoundTag) tag;
+
+                    Tag dimTag = e.getChildTagByKey("DimensionId");
+                    if (dimTag instanceof IntTag && ((IntTag) dimTag).getValue() != null
+                            && ((IntTag) dimTag).getValue() != dimension.id) continue;
+
+                    Tag idTag = e.getChildTagByKey("identifier");
+                    if (!(idTag instanceof StringTag)) continue;
+                    String identifier = ((StringTag) idTag).getValue();
+                    if (identifier == null) continue;
+                    boolean villager = identifier.contains("villager")
+                            && !identifier.contains("zombie");
+                    boolean golem = identifier.equals("minecraft:iron_golem");
+                    if (!villager && !golem) continue;
+
+                    Tag posTag = e.getChildTagByKey("Pos");
+                    if (!(posTag instanceof ListTag)) continue;
+                    List<Tag> pos = ((ListTag) posTag).getValue();
+                    if (pos == null || pos.size() < 3) continue;
+                    if (!(pos.get(0) instanceof FloatTag) || !(pos.get(2) instanceof FloatTag)) continue;
+                    float x = ((FloatTag) pos.get(0)).getValue();
+                    float z = ((FloatTag) pos.get(2)).getValue();
+                    villagePoints.add(new float[]{x, z, golem ? 1f : 0f});
+                }
+            }
+        } catch (Exception ignored) {
+            // See scanBlockEntities.
+        } finally {
+            if (it != null) {
+                try { it.close(); } catch (Exception ignored) {
+                }
+            }
         }
     }
 
