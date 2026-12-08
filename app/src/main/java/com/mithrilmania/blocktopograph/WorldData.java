@@ -232,6 +232,35 @@ public class WorldData {
         return out;
     }
 
+    /**
+     * Lists the sub-chunk records of the given type in the given dimension,
+     * as {chunkX, chunkZ, subChunkIndex} triples, by scanning the LevelDB
+     * keys. Sub-chunk records carry one extra key byte (the sub-chunk Y
+     * index, e.g. -4..19 for 1.18+ overworld) compared to whole-chunk
+     * records, so {@link #getChunkCoordsWithData} cannot see them. Used by
+     * whole-world block searches (ores / structures) that need the terrain.
+     */
+    public List<int[]> getSubChunkList(ChunkTag type, Dimension dimension)
+            throws WorldDBException, WorldDBLoadException {
+        this.openDB();
+        List<int[]> out = new ArrayList<>();
+        Iterator it = db.iterator();
+        for (it.seekToFirst(); it.isValid(); it.next()) {
+            byte[] key = it.getKey();
+            if (key == null) continue;
+            if (dimension == Dimension.OVERWORLD) {
+                if (key.length != 10 || key[8] != type.dataID) continue;
+                out.add(new int[]{readIntLE(key, 0), readIntLE(key, 4), key[9]});
+            } else {
+                if (key.length != 14 || key[12] != type.dataID) continue;
+                if (readIntLE(key, 8) != dimension.id) continue;
+                out.add(new int[]{readIntLE(key, 0), readIntLE(key, 4), key[13]});
+            }
+        }
+        it.close();
+        return out;
+    }
+
     private static int readIntLE(byte[] b, int off) {
         return (b[off] & 0xff) | ((b[off + 1] & 0xff) << 8)
                 | ((b[off + 2] & 0xff) << 16) | ((b[off + 3] & 0xff) << 24);

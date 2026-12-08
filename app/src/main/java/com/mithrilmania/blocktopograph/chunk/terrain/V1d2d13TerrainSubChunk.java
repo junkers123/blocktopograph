@@ -113,6 +113,19 @@ public final class V1d2d13TerrainSubChunk extends TerrainSubChunk {
 
     @NonNull
     @Override
+    public java.util.Set<String> getPaletteBlockNames(int layer) {
+        java.util.Set<String> names = new java.util.HashSet<>();
+        if (mIsError || layer < 0 || layer >= mStorages.length) return names;
+        BlockStorage storage = mStorages[layer];
+        if (storage == null) return names;
+        for (Block block : storage.palette) {
+            if (block != null && block.getName() != null) names.add(block.getName());
+        }
+        return names;
+    }
+
+    @NonNull
+    @Override
     public BlockTemplate getBlockTemplate(int x, int y, int z, int layer) {
         if (mIsError) return BlockTemplates.getAirTemplate();
         BlockStorage storage = mStorages[layer];

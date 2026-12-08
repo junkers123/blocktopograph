@@ -1023,6 +1023,20 @@ public class WorldActivity extends AppCompatActivity
         }).start();
     }
 
+    private static int oreNameRes(StructureFinder.OreKind kind) {
+        switch (kind) {
+            case LAPIS:
+                return R.string.ore_name_lapis;
+            case DIAMOND:
+                return R.string.ore_name_diamond;
+            case EMERALD:
+                return R.string.ore_name_emerald;
+            case QUARTZ:
+            default:
+                return R.string.ore_name_quartz;
+        }
+    }
+
     private void showStructureResults(StructureFinder.Result result) {
         final List<String> labels = new ArrayList<>();
         final List<int[]> targets = new ArrayList<>();
@@ -1035,6 +1049,64 @@ public class WorldActivity extends AppCompatActivity
             labels.add(getString(R.string.structure_village_label,
                     v.centerX, v.centerZ, v.villagers, v.golems, v.beds));
             targets.add(new int[]{v.centerX, v.centerZ});
+        }
+        for (StructureFinder.OreGroup g : result.ores) {
+            int labelRes;
+            switch (g.kind) {
+                case LAPIS:
+                    labelRes = R.string.structure_ore_lapis_label;
+                    break;
+                case DIAMOND:
+                    labelRes = R.string.structure_ore_diamond_label;
+                    break;
+                case EMERALD:
+                    labelRes = R.string.structure_ore_emerald_label;
+                    break;
+                case QUARTZ:
+                default:
+                    labelRes = R.string.structure_ore_quartz_label;
+                    break;
+            }
+            for (int[] p : g.positions) {
+                labels.add(getString(labelRes, p[0], p[1], p[2]));
+                targets.add(new int[]{p[0], p[2]});
+            }
+            if (g.total > g.positions.size() && !g.positions.isEmpty()) {
+                int[] first = g.positions.get(0);
+                labels.add(getString(R.string.structure_ore_more_label,
+                        getString(oreNameRes(g.kind)), g.total, g.positions.size()));
+                targets.add(new int[]{first[0], first[2]});
+            }
+        }
+        for (StructureFinder.FoundStructure s : result.structures) {
+            switch (s.kind) {
+                case STRONGHOLD:
+                    labels.add(getString(R.string.structure_stronghold_label,
+                            s.centerX, s.centerZ, s.evidence));
+                    break;
+                case OCEAN_MONUMENT:
+                    labels.add(getString(R.string.structure_monument_label,
+                            s.centerX, s.centerZ, s.evidence));
+                    break;
+                case WOODLAND_MANSION:
+                    labels.add(getString(R.string.structure_mansion_label,
+                            s.centerX, s.centerZ, s.evidence));
+                    break;
+                case DESERT_PYRAMID:
+                    labels.add(getString(R.string.structure_pyramid_label,
+                            s.centerX, s.centerZ, s.evidence, s.evidence2));
+                    break;
+                case OCEAN_RUINS:
+                    labels.add(getString(R.string.structure_ruins_label,
+                            s.centerX, s.centerZ, s.evidence));
+                    break;
+                case MINESHAFT:
+                default:
+                    labels.add(getString(R.string.structure_mineshaft_label,
+                            s.centerX, s.centerZ, s.evidence));
+                    break;
+            }
+            targets.add(new int[]{s.centerX, s.centerZ});
         }
         if (labels.isEmpty()) {
             Toast.makeText(this, R.string.structure_search_none, Toast.LENGTH_LONG).show();

@@ -79,6 +79,17 @@ public abstract class TerrainSubChunk {
 //        return mBlockRegistry.get().createBlock(knownBlock);
 //    }
 
+    /**
+     * Names of the blocks present in this sub-chunk's palette for the given
+     * layer (e.g. "minecraft:diamond_ore"). Whole-world searches use this
+     * to skip sub-chunks that cannot contain anything they look for,
+     * without walking all 4096 block cells. Default: no names.
+     */
+    @NonNull
+    public java.util.Set<String> getPaletteBlockNames(int layer) {
+        return java.util.Collections.emptySet();
+    }
+
     @NonNull
     abstract public BlockTemplate getBlockTemplate(int x, int y, int z, int layer);
 
