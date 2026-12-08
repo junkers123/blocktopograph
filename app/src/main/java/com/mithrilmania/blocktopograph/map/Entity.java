@@ -143,6 +143,11 @@ public enum Entity implements NamedBitmapProviderHandle, NamedBitmapProvider {
     PHANTOM(113, "Phantom", new String[]{"phantom"}, "phantom", 125),
 
     THROWNTRIDENT(114, "ThrownTrident", new String[]{"thrown_trident"}, "throwntrident", 124),
+    //sheet positions 284/285 are simple hand-drawn sprites in the previously
+    //empty tail of entity_wiki.png (the sheet has no bee / cushion sprite).
+    BEE(115, "Bee", new String[]{"Bee", "bee"}, "bee", 284),
+    TRADER_LLAMA(116, "Trader Llama", new String[]{"trader_llama"}, "trader_llama", 101),//reuses the llama sprite
+    CUSHION(117, "Cushion", new String[]{"Cushion", "cushion"}, "cushion", 285),
     UNKNOWN(999, "Unknown", new String[]{"Unknown", "unknown"}, "unknown", 144),
 
     CAT(122, "Cat", new String[]{"Cat"}, "cat", 142),//95 ; FireworksRocketEntity is not in the game yet

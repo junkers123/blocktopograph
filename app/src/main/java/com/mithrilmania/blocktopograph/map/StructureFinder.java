@@ -19,12 +19,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Whole-world search over the records actually stored in the world:
- * mob spawners (block entities), village candidates (clusters of
- * villager / iron golem entities, with nearby beds as support), ores
- * (block scan of the terrain) and structure candidates (clusters of
- * characteristic blocks in the terrain, the same heuristic style as
- * the village search). Only generated chunks can be found this way;
+ * Search over the records actually stored in the world: mob spawners
+ * (block entities), village candidates (clusters of villager / iron
+ * golem entities, with nearby beds as support) and structure
+ * candidates (clusters of characteristic blocks in the terrain, the
+ * same heuristic style as the village search), via {@link #find};
+ * and ores (block scan of the terrain) around the local player, via
+ * {@link #findOres}. Only generated chunks can be found this way;
  * nothing is predicted from the seed.
  */
 public final class StructureFinder {
@@ -120,10 +121,11 @@ public final class StructureFinder {
         // per-chunk entity data (0x32 is empty), so scan those too.
         scanActors(worldData, dimension, villagePoints);
 
-        // Terrain scan for ores and structure-indicator blocks.
+        // Terrain scan for structure-indicator blocks. (Ores are a
+        // separate, player-centred search: see findOres.)
         TerrainScan terrain = new TerrainScan();
         for (int[] s : subChunks) {
-            scanSubChunk(worldData, s[0], s[1], s[2], dimension, terrain);
+            scanSubChunk(worldData, s[0], s[1], s[2], dimension, terrain, false, true);
             if (progress != null && (++done % 16 == 0)) progress.onProgress(done, total);
         }
         if (progress != null) progress.onProgress(total, total);
@@ -131,8 +133,41 @@ public final class StructureFinder {
         result.scannedSubChunks = subChunks.size();
 
         buildVillages(villagePoints, beds, result);
-        buildOres(terrain, result);
         buildStructures(terrain, result);
+        return result;
+    }
+
+    /** Ore search radius around the player, in chunks (8 chunks = 128 blocks). */
+    public static final int ORE_CHUNK_RADIUS = 8;
+
+    /**
+     * Ore-only search over the sub-chunks within {@link #ORE_CHUNK_RADIUS}
+     * chunks of the given block position (the local player). Scanning the
+     * whole world for ores is too slow, so the range is kept local.
+     */
+    public static Result findOres(WorldData worldData, Dimension dimension,
+                                  int centerBlockX, int centerBlockZ, Progress progress)
+            throws WorldData.WorldDBException, WorldData.WorldDBLoadException {
+        Result result = new Result();
+        int centerChunkX = Math.floorDiv(centerBlockX, 16);
+        int centerChunkZ = Math.floorDiv(centerBlockZ, 16);
+        int r = ORE_CHUNK_RADIUS;
+
+        List<int[]> near = new ArrayList<>();
+        for (int[] s : worldData.getSubChunkList(ChunkTag.TERRAIN, dimension)) {
+            int dx = s[0] - centerChunkX, dz = s[1] - centerChunkZ;
+            if (dx * dx + dz * dz <= r * r) near.add(s);
+        }
+
+        TerrainScan terrain = new TerrainScan();
+        int done = 0;
+        for (int[] s : near) {
+            scanSubChunk(worldData, s[0], s[1], s[2], dimension, terrain, true, false);
+            if (progress != null && (++done % 16 == 0)) progress.onProgress(done, near.size());
+        }
+        if (progress != null) progress.onProgress(near.size(), near.size());
+        result.scannedSubChunks = near.size();
+        buildOres(terrain, result);
         return result;
     }
 
@@ -327,9 +362,10 @@ public final class StructureFinder {
     private static final int M_PYRAMID_TNT = 1 << 9;
     private static final int M_RUINS = 1 << 10;
     private static final int M_MINESHAFT = 1 << 11;
-    private static final int M_ANY = M_ORE_LAPIS | M_ORE_DIAMOND | M_ORE_EMERALD | M_ORE_QUARTZ
-            | M_MONUMENT | M_STRONGHOLD_FRAME | M_MANSION | M_MANSION_HARD
+    private static final int M_ORES = M_ORE_LAPIS | M_ORE_DIAMOND | M_ORE_EMERALD | M_ORE_QUARTZ;
+    private static final int M_STRUCTS = M_MONUMENT | M_STRONGHOLD_FRAME | M_MANSION | M_MANSION_HARD
             | M_PYRAMID_SAND | M_PYRAMID_TNT | M_RUINS | M_MINESHAFT;
+    private static final int M_ANY = M_ORES | M_STRUCTS;
 
     /** Max ore positions kept per kind (the total count is always exact). */
     private static final int ORE_POSITION_CAP = 300;
@@ -408,7 +444,8 @@ public final class StructureFinder {
     }
 
     private static void scanSubChunk(WorldData worldData, int cx, int cz, int subIndex,
-                                     Dimension dimension, TerrainScan scan) {
+                                     Dimension dimension, TerrainScan scan,
+                                     boolean wantOres, boolean wantStructures) {
         try {
             byte[] raw = worldData.getChunkData(cx, cz, ChunkTag.TERRAIN, dimension,
                     (byte) subIndex, true);
@@ -416,12 +453,13 @@ public final class StructureFinder {
             TerrainSubChunk sub = TerrainSubChunk.create(raw);
             if (sub == null || sub.isError()) return;
 
+            int wanted = (wantOres ? M_ORES : 0) | (wantStructures ? M_STRUCTS : 0);
             Set<String> palette = sub.getPaletteBlockNames(0);
             if (palette.isEmpty()) return;
             Map<String, Integer> masks = new HashMap<>();
             int union = 0;
             for (String full : palette) {
-                int m = nameMask(bareName(full));
+                int m = nameMask(bareName(full)) & wanted;
                 if (m != 0) {
                     masks.put(full, m);
                     union |= m;

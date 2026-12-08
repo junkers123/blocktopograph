@@ -31,7 +31,7 @@ public final class MarkerLabels {
             Entity.PARROT, Entity.COD, Entity.SALMON, Entity.TROPICALFISH,
             Entity.PUFFERFISH, Entity.TURTLE, Entity.DOLPHIN,
             Entity.WANDERINGTRADER, Entity.CAT, Entity.PANDA, Entity.NPC,
-            Entity.PLAYER);
+            Entity.BEE, Entity.TRADER_LLAMA, Entity.PLAYER);
 
     private static final Set<Entity> MONSTERS = EnumSet.of(
             Entity.ZOMBIE, Entity.CREEPER, Entity.SKELETON, Entity.SPIDER,
@@ -141,6 +141,9 @@ public final class MarkerLabels {
         JA_ENTITY.put(Entity.UNKNOWN, "不明");
         JA_ENTITY.put(Entity.CAT, "ネコ");
         JA_ENTITY.put(Entity.PANDA, "パンダ");
+        JA_ENTITY.put(Entity.BEE, "ミツバチ");
+        JA_ENTITY.put(Entity.TRADER_LLAMA, "行商人のラマ");
+        JA_ENTITY.put(Entity.CUSHION, "クッション");
 
         JA_TILE.put(TileEntity.CHEST, "チェスト");
         JA_TILE.put(TileEntity.TRAPPED_CHEST, "トラップチェスト");

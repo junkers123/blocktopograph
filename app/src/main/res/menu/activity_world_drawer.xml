@@ -11,6 +11,10 @@
             android:icon="@drawable/ic_action_list"
             android:title="@string/structure_search" />
         <item
+            android:id="@+id/nav_ore_search"
+            android:icon="@drawable/ic_action_search_black"
+            android:title="@string/ore_search" />
+        <item
             android:id="@+id/nav_world_select"
             android:icon="@drawable/ic_action_exit"
             android:title="@string/select_world" />

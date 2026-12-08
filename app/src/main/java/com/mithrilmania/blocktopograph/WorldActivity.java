@@ -339,6 +339,9 @@ public class WorldActivity extends AppCompatActivity
             case (R.id.nav_structure_search):
                 startStructureSearch();
                 break;
+            case (R.id.nav_ore_search):
+                startOreSearch();
+                break;
             case (R.id.nav_world_select):
                 //close activity; back to world selection screen
                 closeWorldActivity();
@@ -1023,33 +1026,53 @@ public class WorldActivity extends AppCompatActivity
         }).start();
     }
 
-    private static int oreNameRes(StructureFinder.OreKind kind) {
-        switch (kind) {
-            case LAPIS:
-                return R.string.ore_name_lapis;
-            case DIAMOND:
-                return R.string.ore_name_diamond;
-            case EMERALD:
-                return R.string.ore_name_emerald;
-            case QUARTZ:
-            default:
-                return R.string.ore_name_quartz;
+    /**
+     * Scans for ores around the local player only (see
+     * StructureFinder.findOres); a whole-world ore scan is too slow.
+     */
+    private void startOreSearch() {
+        final com.mithrilmania.blocktopograph.util.math.DimensionVector3<Float> playerPos =
+                world.getPlayerPos();
+        final Dimension dimension = getDimension();
+        if (playerPos == null || playerPos.dimension != dimension) {
+            Toast.makeText(this, R.string.ore_search_no_player, Toast.LENGTH_LONG).show();
+            return;
         }
+        final int centerX = Math.round(playerPos.x);
+        final int centerZ = Math.round(playerPos.z);
+
+        final android.app.ProgressDialog progress = new android.app.ProgressDialog(this);
+        progress.setMessage(getString(R.string.ore_search_running));
+        progress.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
+        progress.setCancelable(false);
+        progress.show();
+
+        final WorldData worldData = world.getWorldData();
+        new Thread(() -> {
+            try {
+                StructureFinder.Result result = StructureFinder.findOres(worldData, dimension,
+                        centerX, centerZ,
+                        (done, total) -> runOnUiThread(() -> {
+                            progress.setMax(Math.max(total, 1));
+                            progress.setProgress(done);
+                        }));
+                runOnUiThread(() -> {
+                    progress.dismiss();
+                    showOreResults(result);
+                });
+            } catch (Exception e) {
+                Log.d(this, e);
+                runOnUiThread(() -> {
+                    progress.dismiss();
+                    Toast.makeText(this, R.string.ore_search_failed, Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
     }
 
-    private void showStructureResults(StructureFinder.Result result) {
+    private void showOreResults(StructureFinder.Result result) {
         final List<String> labels = new ArrayList<>();
         final List<int[]> targets = new ArrayList<>();
-        for (StructureFinder.Spawner s : result.spawners) {
-            String mob = s.entityId.isEmpty() ? "?" : s.entityId.replace("minecraft:", "");
-            labels.add(getString(R.string.structure_spawner_label, mob, s.x, s.y, s.z));
-            targets.add(new int[]{s.x, s.z});
-        }
-        for (StructureFinder.Village v : result.villages) {
-            labels.add(getString(R.string.structure_village_label,
-                    v.centerX, v.centerZ, v.villagers, v.golems, v.beds));
-            targets.add(new int[]{v.centerX, v.centerZ});
-        }
         for (StructureFinder.OreGroup g : result.ores) {
             int labelRes;
             switch (g.kind) {
@@ -1077,6 +1100,52 @@ public class WorldActivity extends AppCompatActivity
                         getString(oreNameRes(g.kind)), g.total, g.positions.size()));
                 targets.add(new int[]{first[0], first[2]});
             }
+        }
+        if (labels.isEmpty()) {
+            Toast.makeText(this, R.string.ore_search_none, Toast.LENGTH_LONG).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.ore_search)
+                .setMessage(R.string.ore_search_range_note)
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    final int[] t = targets.get(which);
+                    changeContentFragment(this::openWorldMap);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                            () -> {
+                                if (mapFragment != null) mapFragment.frameTo(t[0], t[1]);
+                            }, 800);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static int oreNameRes(StructureFinder.OreKind kind) {
+        switch (kind) {
+            case LAPIS:
+                return R.string.ore_name_lapis;
+            case DIAMOND:
+                return R.string.ore_name_diamond;
+            case EMERALD:
+                return R.string.ore_name_emerald;
+            case QUARTZ:
+            default:
+                return R.string.ore_name_quartz;
+        }
+    }
+
+    private void showStructureResults(StructureFinder.Result result) {
+        final List<String> labels = new ArrayList<>();
+        final List<int[]> targets = new ArrayList<>();
+        for (StructureFinder.Spawner s : result.spawners) {
+            String mob = s.entityId.isEmpty() ? "?" : s.entityId.replace("minecraft:", "");
+            labels.add(getString(R.string.structure_spawner_label, mob, s.x, s.y, s.z));
+            targets.add(new int[]{s.x, s.z});
+        }
+        for (StructureFinder.Village v : result.villages) {
+            labels.add(getString(R.string.structure_village_label,
+                    v.centerX, v.centerZ, v.villagers, v.golems, v.beds));
+            targets.add(new int[]{v.centerX, v.centerZ});
         }
         for (StructureFinder.FoundStructure s : result.structures) {
             switch (s.kind) {
