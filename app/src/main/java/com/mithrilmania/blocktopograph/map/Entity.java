@@ -57,7 +57,7 @@ public enum Entity implements NamedBitmapProviderHandle, NamedBitmapProvider {
     CREEPER(33, "Creeper", new String[]{"Creeper", "creeper"}, "creeper", 14),
     SKELETON(34, "Skeleton", new String[]{"Skeleton", "skeleton"}, "skeleton", 10),
     SPIDER(35, "Spider", new String[]{"Spider", "spider"}, "spider", 12),
-    PIG_ZOMBIE(36, "Zombie Pigman", new String[]{"PigZombie", "pigzombie", "zombie-pigman", "zombie_pigman"}, "zombie-pigman", 17),
+    PIG_ZOMBIE(36, "Zombie Pigman", new String[]{"PigZombie", "pigzombie", "zombie-pigman", "zombie_pigman", "ZombifiedPiglin", "zombified_piglin"}, "zombie-pigman", 17),
     SLIME(37, "Slime", new String[]{"Slime", "slime"}, "slime", 15),
     ENDERMAN(38, "Enderman", new String[]{"Enderman", "EnderMan", "enderman"}, "enderman", 21),
     SILVERFISH(39, "Silverfish", new String[]{"Silverfish", "silverfish"}, "silverfish", 22),
@@ -69,11 +69,11 @@ public enum Entity implements NamedBitmapProviderHandle, NamedBitmapProvider {
     WITCH(45, "Witch", new String[]{"Witch", "witch"}, "witch", 54),
     SKELETON_STRAY(46, "Stray", new String[]{"Skeleton", "StraySkeleton", "strayskeleton", "stray"}, "stray", 98),
     ZOMBIE_HUSK(47, "Husk", new String[]{"Zombie", "HuskZombie", "husk", "huskzombie"}, "husk", 99),
-    SKELETON_WITHER(48, "Wither Skeleton", new String[]{"Skeleton", "WitherSkeleton", "wither", "wither_skeleton"}, "wither", 61),
+    SKELETON_WITHER(48, "Wither Skeleton", new String[]{"Skeleton", "WitherSkeleton", "wither_skeleton"}, "wither_skeleton", 61),
     GUARDIAN(49, "Guardian", new String[]{"Guardian", "guardian"}, "guardian", 87),
     ELDER_GAURDIAN(50, "Elder Gaurdian", new String[]{"ElderGaurdian", "elder-guardian", "elderguardian"}, "elder-gaurdian", 88),
     NPC(51, "NPC", new String[]{"Npc", "npc"}, "npc", 100),
-    WITHER_BOSS(52, "Wither Boss", new String[]{"WitherBoss", "witherboss", "blue-wither-skull"}, "blue-wither-skull", 72),
+    WITHER_BOSS(52, "Wither Boss", new String[]{"WitherBoss", "witherboss", "wither", "blue-wither-skull"}, "wither", 72),
     ENDER_DRAGON(53, "Ender Dragon", new String[]{"EnderDragon", "ender-dragon", "enderdragon"}, "ender-dragon", 29),
     SHULKER(54, "Shulker", new String[]{"Shulker", "shukler", "shulker"}, "shulker", 30),
     ENDERMITE(55, "Endermite", new String[]{"Endermite", "endermite"}, "endermite", 86),
@@ -148,6 +148,28 @@ public enum Entity implements NamedBitmapProviderHandle, NamedBitmapProvider {
     BEE(115, "Bee", new String[]{"Bee", "bee"}, "bee", 284),
     TRADER_LLAMA(116, "Trader Llama", new String[]{"trader_llama"}, "trader_llama", 101),//reuses the llama sprite
     CUSHION(117, "Cushion", new String[]{"Cushion", "cushion"}, "cushion", 285),
+    //Added in v1.9.35. Tiles 280 (fox face) and 282 (polar bear face)
+    //already existed unused in the sheet; glow squid / happy ghast /
+    //copper golem reuse the squid / ghast / iron golem sprites.
+    POLAR_BEAR(118, "Polar Bear", new String[]{"PolarBear", "polar_bear"}, "polar_bear", 282),
+    FOX(119, "Fox", new String[]{"Fox", "fox"}, "fox", 280),
+    GLOW_SQUID(120, "Glow Squid", new String[]{"GlowSquid", "glow_squid"}, "glow_squid", 5),//reuses the squid sprite
+    HAPPY_GHAST(121, "Happy Ghast", new String[]{"HappyGhast", "happy_ghast"}, "happy_ghast", 16),//reuses the ghast sprite
+    COPPER_GOLEM(124, "Copper Golem", new String[]{"CopperGolem", "copper_golem"}, "copper_golem", 48),//reuses the iron golem sprite
+    //Tiles 289+ are simple hand-drawn sprites in rows appended to
+    //entity_wiki.png (the original sheet ends at tile 288).
+    GOAT(125, "Goat", new String[]{"Goat", "goat"}, "goat", 289),
+    STRIDER(126, "Strider", new String[]{"Strider", "strider"}, "strider", 290),
+    CAMEL(127, "Camel", new String[]{"Camel", "camel"}, "camel", 291),
+    CAMEL_HUSK(128, "Camel Husk", new String[]{"CamelHusk", "camel_husk"}, "camel_husk", 292),
+    SNIFFER(129, "Sniffer", new String[]{"Sniffer", "sniffer"}, "sniffer", 293),
+    ARMADILLO(130, "Armadillo", new String[]{"Armadillo", "armadillo"}, "armadillo", 294),
+    AXOLOTL(131, "Axolotl", new String[]{"Axolotl", "axolotl"}, "axolotl", 295),
+    FROG(132, "Frog", new String[]{"Frog", "frog"}, "frog", 296),
+    TADPOLE(133, "Tadpole", new String[]{"Tadpole", "tadpole"}, "tadpole", 297),
+    NAUTILUS(134, "Nautilus", new String[]{"Nautilus", "nautilus"}, "nautilus", 298),
+    ZOMBIE_NAUTILUS(135, "Zombie Nautilus", new String[]{"ZombieNautilus", "zombie_nautilus"}, "zombie_nautilus", 299),
+    ALLAY(136, "Allay", new String[]{"Allay", "allay"}, "allay", 300),
     UNKNOWN(999, "Unknown", new String[]{"Unknown", "unknown"}, "unknown", 144),
 
     CAT(122, "Cat", new String[]{"Cat"}, "cat", 142),//95 ; FireworksRocketEntity is not in the game yet
@@ -209,10 +231,13 @@ public enum Entity implements NamedBitmapProviderHandle, NamedBitmapProvider {
         for (Entity e : Entity.values()) {
             if (identifier.equals(e.wikiName)) return e;
         }
-        identifier = identifier.replace("_", "");
+        //Normalize case and separators on both sides: identifiers use
+        //underscores ("fireworks_rocket") while several dataNames use
+        //hyphens ("fireworks-rocket"), which never matched before.
+        identifier = identifier.toLowerCase().replace("_", "").replace("-", "");
         for (Entity e : Entity.values()) {
             for (String dataName : e.dataNames)
-                if (dataName.toLowerCase().replace("_", "").equals(identifier))
+                if (dataName.toLowerCase().replace("_", "").replace("-", "").equals(identifier))
                     return e;
         }
         return Entity.UNKNOWN;

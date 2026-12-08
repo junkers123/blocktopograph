@@ -263,6 +263,7 @@
     <string name="ore_search_failed">鉱石の検索に失敗しました。</string>
     <string name="ore_search_no_player">プレイヤーの位置が取得できません（別のディメンションにいる場合を含みます）。</string>
     <string name="ore_search_range_note">プレイヤー周辺128ブロック以内のチャンクだけを検索します。</string>
+    <string name="ore_search_dialog_title">鉱石を探す（プレイヤー周辺128ブロック以内）</string>
     <string name="delete_imported_world">取り込んだワールドを削除</string>
     <string name="delete_imported_world_confirm">取り込んだコピー「%1$s」を削除しますか？Minecraft本体のワールドには影響しません。</string>
     <string name="delete_imported_world_failed">取り込んだワールドを削除できませんでした。</string>

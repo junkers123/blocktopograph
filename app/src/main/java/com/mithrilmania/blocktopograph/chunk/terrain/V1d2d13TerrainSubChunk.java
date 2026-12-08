@@ -247,7 +247,11 @@ public final class V1d2d13TerrainSubChunk extends TerrainSubChunk {
             if (blockCodeLenth > 16) throw new IOException("mBlockLength > 16");
 
             //We use this much of bytes to store BlockStates.
-            int bufsize = (4095 / (32 / blockCodeLenth) + 1) << 2;
+            //With 0 bits per block the palette holds a single entry and no
+            //block-state words follow at all (uniform sub-chunk); dividing
+            //by blockCodeLenth here used to throw ArithmeticException and
+            //silently kill the whole sub-chunk.
+            int bufsize = blockCodeLenth == 0 ? 0 : (4095 / (32 / blockCodeLenth) + 1) << 2;
             byte[] arr = new byte[bufsize];
             ByteBuffer byteBuffer = ByteBuffer.wrap(arr);
             byteBuffer.order(ByteOrder.LITTLE_ENDIAN);
@@ -290,6 +294,19 @@ public final class V1d2d13TerrainSubChunk extends TerrainSubChunk {
             blockCodeLenth = old.blockCodeLenth + 1;
             palette = new ArrayList<>(old.palette);
             renderPalette = new ArrayList<>(old.renderPalette);
+            // A uniform old storage (0 bits per block) has every cell at
+            // palette index 0; the fresh records below are already
+            // all-zero, so there is nothing to copy (capa_old would also
+            // divide by zero).
+            if (old.blockCodeLenth == 0) {
+                int stick0 = 4095 / (32 / blockCodeLenth) + 1;
+                byte[] newRecs0 = new byte[stick0 << 2];
+                ByteBuffer newBb0 = ByteBuffer.wrap(newRecs0);
+                newBb0.order(ByteOrder.LITTLE_ENDIAN);
+                records = newBb0.asIntBuffer();
+                raw = newRecs0;
+                return;
+            }
             int capa_new = 32 / blockCodeLenth;
             int capa_old = 32 / old.blockCodeLenth;
             int stick = 4095 / capa_new + 1;
@@ -357,6 +374,10 @@ public final class V1d2d13TerrainSubChunk extends TerrainSubChunk {
                 code = size;
             }
 
+            // Uniform sub-chunk: code is 0 here, i.e. the block already is
+            // the single palette entry everywhere; nothing to write.
+            if (blockCodeLenth == 0) return true;
+
             // The codeOffset'th BlockState is wanted.
             int codeOffset = getOffset(x, y, z);
 
@@ -375,6 +396,9 @@ public final class V1d2d13TerrainSubChunk extends TerrainSubChunk {
         }
 
         public Pair<Block, BlockTemplate> getBlock(int x, int y, int z) {
+
+            //Uniform sub-chunk: every cell is the single palette entry.
+            if (blockCodeLenth == 0) return new Pair<>(palette.get(0), renderPalette.get(0));
 
             //The codeOffset'th BlockState is wanted.
             int codeOffset = getOffset(x, y, z);

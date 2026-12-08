@@ -1105,9 +1105,15 @@ public class WorldActivity extends AppCompatActivity
             Toast.makeText(this, R.string.ore_search_none, Toast.LENGTH_LONG).show();
             return;
         }
+        // NOTE: do not combine setMessage() with setItems() here. That
+        // combination is not supported by AlertDialog: on the user's
+        // device the dialog rendered the title, the message and the
+        // buttons but dropped the item list entirely, so a successful
+        // search looked like it had found nothing (v1.9.34). The range
+        // note therefore lives in the title, like showStructureResults
+        // this dialog otherwise mirrors.
         new AlertDialog.Builder(this)
-                .setTitle(R.string.ore_search)
-                .setMessage(R.string.ore_search_range_note)
+                .setTitle(R.string.ore_search_dialog_title)
                 .setItems(labels.toArray(new String[0]), (dialog, which) -> {
                     final int[] t = targets.get(which);
                     changeContentFragment(this::openWorldMap);

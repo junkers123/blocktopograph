@@ -31,7 +31,12 @@ public final class MarkerLabels {
             Entity.PARROT, Entity.COD, Entity.SALMON, Entity.TROPICALFISH,
             Entity.PUFFERFISH, Entity.TURTLE, Entity.DOLPHIN,
             Entity.WANDERINGTRADER, Entity.CAT, Entity.PANDA, Entity.NPC,
-            Entity.BEE, Entity.TRADER_LLAMA, Entity.PLAYER);
+            Entity.BEE, Entity.TRADER_LLAMA, Entity.PLAYER,
+            Entity.POLAR_BEAR, Entity.FOX, Entity.GLOW_SQUID,
+            Entity.HAPPY_GHAST, Entity.COPPER_GOLEM, Entity.GOAT,
+            Entity.STRIDER, Entity.CAMEL, Entity.SNIFFER, Entity.ARMADILLO,
+            Entity.AXOLOTL, Entity.FROG, Entity.TADPOLE, Entity.NAUTILUS,
+            Entity.ALLAY);
 
     private static final Set<Entity> MONSTERS = EnumSet.of(
             Entity.ZOMBIE, Entity.CREEPER, Entity.SKELETON, Entity.SPIDER,
@@ -41,7 +46,8 @@ public final class MarkerLabels {
             Entity.ZOMBIE_HUSK, Entity.SKELETON_WITHER, Entity.GUARDIAN,
             Entity.ELDER_GAURDIAN, Entity.WITHER_BOSS, Entity.ENDER_DRAGON,
             Entity.SHULKER, Entity.ENDERMITE, Entity.GIANT, Entity.PILLAGER,
-            Entity.DROWNED, Entity.PHANTOM);
+            Entity.DROWNED, Entity.PHANTOM, Entity.CAMEL_HUSK,
+            Entity.ZOMBIE_NAUTILUS);
 
     static {
         JA_ENTITY.put(Entity.CHICKEN, "ニワトリ");
@@ -144,6 +150,23 @@ public final class MarkerLabels {
         JA_ENTITY.put(Entity.BEE, "ミツバチ");
         JA_ENTITY.put(Entity.TRADER_LLAMA, "行商人のラマ");
         JA_ENTITY.put(Entity.CUSHION, "クッション");
+        JA_ENTITY.put(Entity.POLAR_BEAR, "シロクマ");
+        JA_ENTITY.put(Entity.FOX, "キツネ");
+        JA_ENTITY.put(Entity.GLOW_SQUID, "ヒカリイカ");
+        JA_ENTITY.put(Entity.HAPPY_GHAST, "ハッピーガスト");
+        JA_ENTITY.put(Entity.COPPER_GOLEM, "カッパーゴーレム");
+        JA_ENTITY.put(Entity.GOAT, "ヤギ");
+        JA_ENTITY.put(Entity.STRIDER, "ストライダー");
+        JA_ENTITY.put(Entity.CAMEL, "ラクダ");
+        JA_ENTITY.put(Entity.CAMEL_HUSK, "ラクダハスク");
+        JA_ENTITY.put(Entity.SNIFFER, "スニッファー");
+        JA_ENTITY.put(Entity.ARMADILLO, "アルマジロ");
+        JA_ENTITY.put(Entity.AXOLOTL, "ウーパールーパー");
+        JA_ENTITY.put(Entity.FROG, "カエル");
+        JA_ENTITY.put(Entity.TADPOLE, "オタマジャクシ");
+        JA_ENTITY.put(Entity.NAUTILUS, "オウムガイ");
+        JA_ENTITY.put(Entity.ZOMBIE_NAUTILUS, "ゾンビオウムガイ");
+        JA_ENTITY.put(Entity.ALLAY, "アレイ");
 
         JA_TILE.put(TileEntity.CHEST, "チェスト");
         JA_TILE.put(TileEntity.TRAPPED_CHEST, "トラップチェスト");

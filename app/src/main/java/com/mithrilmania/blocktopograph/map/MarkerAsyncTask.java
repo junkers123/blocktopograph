@@ -120,6 +120,10 @@ public class MarkerAsyncTask extends AsyncTask<Void, AbstractMarker, Void> {
 
                     Entity e = Entity.getEntity(identifier);
                     if (e == null) e = Entity.UNKNOWN;
+                    //Dropped items are not rendered as markers: Entity.ITEM
+                    //has no sprite (sheetPos -1), so every dropped item used
+                    //to show up as an "?" marker.
+                    if (e == Entity.ITEM) continue;
                     publishProgress(new AbstractMarker(Math.round(xf), Math.round(yf),
                             Math.round(zf), dimension, e, false));
                 }
@@ -162,6 +166,8 @@ public class MarkerAsyncTask extends AsyncTask<Void, AbstractMarker, Void> {
                     }
                 }
                 if (e == null) e = Entity.UNKNOWN;
+                //Same dropped-item exclusion as loadActorMarkers.
+                if (e == Entity.ITEM) continue;
                 List<Tag> pos = ((ListTag) compoundTag.getChildTagByKey("Pos")).getValue();
                 float xf = ((FloatTag) pos.get(0)).getValue();
                 float yf = ((FloatTag) pos.get(1)).getValue();
