@@ -2,9 +2,36 @@ apply plugin: 'com.android.application'
 //apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 
+// Release signing credentials live OUTSIDE this repository, in a
+// properties file: $BT_SIGNING_PROPS if set, else
+// ../tools/bt-signing.properties relative to the project root.
+// The file holds storeFile/storePassword/keyAlias/keyPassword.
+// When it is absent (e.g. a fresh clone), builds fall back to the
+// standard debug signing so the project still builds anywhere.
+// Keeping one fixed release key is what lets users overwrite-install
+// new versions; the auto-generated debug key changes per machine.
+def btSigningPropsFile = System.getenv('BT_SIGNING_PROPS') ?
+        file(System.getenv('BT_SIGNING_PROPS')) :
+        new File(rootDir, '../tools/bt-signing.properties')
+def btSigningProps = new Properties()
+if (btSigningPropsFile.exists()) {
+    btSigningPropsFile.withInputStream { btSigningProps.load(it) }
+}
+def btHasReleaseSigning = btSigningProps.getProperty('storeFile') != null
+
 android {
     namespace 'com.mithrilmania.blocktopograph'
     compileSdk 35
+    if (btHasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile file(btSigningProps.getProperty('storeFile'))
+                storePassword btSigningProps.getProperty('storePassword')
+                keyAlias btSigningProps.getProperty('keyAlias')
+                keyPassword btSigningProps.getProperty('keyPassword')
+            }
+        }
+    }
     defaultConfig {
         applicationId 'rbq2012.blocktopograph'
         minSdk 26
@@ -27,6 +54,12 @@ android {
     buildTypes {
 
         debug {
+            // Sideloaded builds are shipped from the debug variant too;
+            // sign it with the fixed release key when available so
+            // every distributed APK shares one stable signature.
+            if (btHasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             firebaseCrashlytics {
                 mappingFileUploadEnabled false
             }
@@ -34,6 +67,9 @@ android {
         }
 
         release {
+            if (btHasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             firebaseCrashlytics {
                 mappingFileUploadEnabled false
             }
