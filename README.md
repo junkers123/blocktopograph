@@ -1,4 +1,4 @@
-# Blocktopograph
+# World Map for Minecraft BE
 
 ![author](https://github.com/Templarian/MaterialDesign/blob/master/svg/account.svg)
 
@@ -13,7 +13,7 @@ Translations and pull requests are encouraged to be made to the active forks ins
 
 ## About this fork
 
-Maintained fork of Blocktopograph, modernized for current Android and Minecraft Bedrock Edition (tested with Minecraft 1.26.x; current release: v1.9.32, see the Releases page for the APK). Updates include the Gradle/AGP/SDK 35 build base, subchunk v9 and Data3D reading, actorprefix entity/village search, Shizuku world import and write-back, Japanese UI, and .mcworld export. Original project by Proto Lambda; upstream updates are paused, so this fork is maintained separately. License: AGPLv3.
+Renamed fork of Blocktopograph, modernized for current Android and Minecraft Bedrock Edition (tested with Minecraft 1.26.x; current release: v1.9.37, see the Releases page for the APK). Updates include the Gradle/AGP/SDK 35 build base, subchunk v9 and Data3D reading, actorprefix entity/village search, Shizuku world import and write-back, Japanese UI, and .mcworld export. Original project by Proto Lambda; upstream updates are paused, so this fork is maintained separately. License: AGPLv3.
 
 ## ![download](https://github.com/Templarian/MaterialDesign/blob/master/svg/download.svg)Download
 [>>> Download on Google Play <<<](https://play.google.com/store/apps/details?id=rbq2012.blocktopograph)  

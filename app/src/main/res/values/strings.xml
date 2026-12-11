@@ -1,6 +1,6 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
-    <string name="app_name" translatable="false">Blocktopograph</string>
+    <string name="app_name">World Map for Minecraft BE</string>
 
     <string name="brand_sub">A community-made app</string>
 
@@ -90,7 +90,7 @@
 
     <string name="world_seed_prefix">World seed:</string>
 
-    <string name="map_water_mark" translatable="false">Blocktopograph</string>
+    <string name="map_water_mark" translatable="false">World Map for Minecraft BE</string>
 
     <string name="create_marker_info">
         Marker icons:\n
@@ -337,7 +337,7 @@
         You\'d have to set Minecraft to use \"external\" storage, by go to Minecraft-&gt;
         Settings-&gt;Profile-&gt;File Storage Location, and change the option from
         \"Application\" to \"External\".
-        After that, newly created worlds would be accessible by Blocktopograph, while
+        After that, newly created worlds would be accessible by World Map for Minecraft BE, while
         existing worlds may not be opened. You may want to google about
         how to move previous worlds to external.
     </string>
@@ -426,7 +426,7 @@
     <string name="create_world_book_page_0"><!--
         -->"\n§cWelcome~ Meow~"<!--
         -->"\n§rCreated by"<!--
-        -->"\n§3Blocktopograph"<!--
+        -->"\n§3World Map for Minecraft BE"<!--
         -->"\n"<!--
         -->"\n§1Get from Play Store"<!--
         -->"\n§5and create your"<!--
@@ -441,7 +441,7 @@
     <string name="create_world_extra_file_name">"by_Blocktopograph.txt"</string>
     <string name="create_world_extra_file_text"><!--
         -->"Welcome~ Meow~"<!--
-        -->"\nThe world was created by Blocktopograph,"<!--
+        -->"\nThe world was created by World Map for Minecraft BE,"<!--
         -->"\nan Minecraft world editor and terrain viewer."<!--
         -->"\nGet from Play Store and create your own customized world!"<!--
     --></string>
@@ -457,7 +457,7 @@
     <string name="picer_ask_old_chunks">There\'re data from old Minecraft version in the world. You may want to cancel now, and open the world in newer Minecraft to have data automatically updated. You can also ignore these data.</string>
     <string name="general_ignore">Ignore</string>
     <string name="picer_button_cancel"><![CDATA[Cancel & Return]]></string>
-    <string name="picer_failed_corrupt">Your world cannot be understood by Blocktopograph, perhaps your game version is too old or too new.</string>
+    <string name="picer_failed_corrupt">Your world cannot be understood by World Map for Minecraft BE, perhaps your game version is too old or too new.</string>
     <string name="picer_failed_old">This world is of a too old Minecraft version therefore cannot be read.</string>
     <string name="picer_failed_nodata">No terrain found.</string>
     <string name="picer_progress_analyzing">Analyzing</string>
@@ -485,7 +485,7 @@
     <string name="map_sel_error_size_one">Width and height shall be at least 1.</string>
     <string name="map_sel_menu_op">Operations</string>
     <string name="map_edit_func_lampshade">Lampshade Torches</string>
-    <string name="map_edit_lampshade_note">This would add glass shades to torches in selected area. Worlds of Minecraft Bedrock 1.4.x or higher are supported. We advice you to back up your world before any modification in Blocktopograph.</string>
+    <string name="map_edit_lampshade_note">This would add glass shades to torches in selected area. Worlds of Minecraft Bedrock 1.4.x or higher are supported. We advice you to back up your world before any modification in World Map for Minecraft BE.</string>
     <string name="map_edit_snr_find_in">Find in</string>
     <string name="map_edit_snr_bg">Background</string>
     <string name="map_edit_snr_fg">Foreground</string>
@@ -505,7 +505,7 @@
     <string name="picer_scale_approxim">Approximately %1$dx%2$d.</string>
     <string name="map_edit_func_dchunk">Delete Chunks</string>
     <string name="map_edit_dchunk_explain">This would DELETE all chunks involved within your selected area. Minecraft could later generate the area again, but your progress within would be lost. Unless you know what \"chunk\" is in Minecraft and understand the consequence, you shouln\'t proceed. Don\'t just follow random online articles.</string>
-    <string name="map_edit_dchunk_warn_not_aligned">Your selected area was not aligned to chunk boundary. Don\'t worry, Blocktopograph can adjust for you. The actual deleted area would be slightly larger than the selection. To be accurate, it would be 0~15 blocks larger at each side. That\'s because the area can only be re-generated if it was deleted with its containing chunks. If you don\'t like the auto-adjustment you can cancel and change the selection yourself.</string>
+    <string name="map_edit_dchunk_warn_not_aligned">Your selected area was not aligned to chunk boundary. Don\'t worry, World Map for Minecraft BE can adjust for you. The actual deleted area would be slightly larger than the selection. To be accurate, it would be 0~15 blocks larger at each side. That\'s because the area can only be re-generated if it was deleted with its containing chunks. If you don\'t like the auto-adjustment you can cancel and change the selection yourself.</string>
     <string name="map_edit_dchunk_posbtn_with_auto_adjust">Continue with auto-adjust</string>
     <string name="open_up_warning_1">The app is dangerous, \nmake a backup before editing!</string>
     <string name="map_smart_notice_too_many_markers">Too Many Markers!</string>
@@ -527,7 +527,7 @@
         -->publicly trusted providers online.\n\n<!--
         -->Full privacy policy is available <!--
         -->at <a href="https://sites.google.com/view/rbq2012-blocktopograph-privacy"><!--
-        -->Blocktopograph Privacy Policy</a><!--
+        -->World Map for Minecraft BE Privacy Policy</a><!--
      --></string>
     <string name="privacy_promo_accept_btn">Accept></string>
     <string name="privacy_promo_reject_btn">Quit</string>
@@ -555,8 +555,8 @@
     <string name="caption_existing_backups">Existing backups</string>
     <string name="auto_del_backups">Automatically delete backups older than 3 days (not deleting if no more than 3 backups exists)</string>
     <string name="auto_make_backups">Automatically make backups whenever opening the world</string>
-    <string name="backup_readme"><![CDATA[This is the backup folder for this world created and managed by Blocktopograph, an Android Minecraft world editor & map viewer. Please do not modify the files directly, or you may not be able to restore those backups through Blocktopograph.]]></string>
-    <string name="enable_auto_backup_note">Every time you open the world, Blocktopograph will make a new backup. This may take some time and cause additional storage usage.</string>
+    <string name="backup_readme"><![CDATA[This is the backup folder for this world created and managed by World Map for Minecraft BE, an Android Minecraft world editor & map viewer. Please do not modify the files directly, or you may not be able to restore those backups through World Map for Minecraft BE.]]></string>
+    <string name="enable_auto_backup_note">Every time you open the world, World Map for Minecraft BE will make a new backup. This may take some time and cause additional storage usage.</string>
     <string name="enable_auto_backup_title">Enable Auto Backup</string>
     <string name="hint_can_leave_empty">You can leave it empty</string>
     <string name="general_cancelled">Cancelled.</string>

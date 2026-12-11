@@ -1,4 +1,5 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name">World Map for Minecraft BE</string>
 
     <string name="brand_sub">コミュニティ製アプリ</string>
 
@@ -327,7 +328,7 @@
         Minecraftで「外部」ストレージを使うよう設定してください。Minecraft→
         設定→プロフィール→ファイルストレージの場所 で、選択肢を
         「アプリケーション」から「外部」に変更します。
-        変更後に新しく作ったワールドはBlocktopographで開けるようになりますが、
+        変更後に新しく作ったワールドはWorld Map for Minecraft BEで開けるようになりますが、
         既存のワールドは開けない場合があります。既存ワールドの外部への
         移し方はWebで検索してみてください。
     </string>
@@ -354,7 +355,7 @@
         -->収集されたデータはすべて、これらの公に信頼されたプロバイダが提供する安全なサービス上でのみ処理されます。\n\n<!--
         -->プライバシーポリシーの全文は<!--
         -->こちら：<a href="https://sites.google.com/view/rbq2012-blocktopograph-privacy"><!--
-        -->Blocktopograph プライバシーポリシー</a><!--
+        -->World Map for Minecraft BE プライバシーポリシー</a><!--
      --></string>
     <string name="privacy_promo_accept_btn">同意する></string>
     <string name="privacy_promo_reject_btn">終了</string>
@@ -431,7 +432,7 @@
     <string name="create_world_book_page_0"><!--
         -->"\n§cようこそ〜 にゃ〜ん"<!--
         -->"\n§rCreated by"<!--
-        -->"\n§3Blocktopograph"<!--
+        -->"\n§3World Map for Minecraft BE"<!--
         -->"\n"<!--
         -->"\n§1Get from Play Store"<!--
         -->"\n§5and create your"<!--
@@ -445,7 +446,7 @@
     <string name="create_world_extra_file_name">"by_Blocktopograph.txt"</string>
     <string name="create_world_extra_file_text"><!--
         -->"Welcome~ Meow~"<!--
-        -->"\nThe world was created by Blocktopograph,"<!--
+        -->"\nThe world was created by World Map for Minecraft BE,"<!--
         -->"\nan Minecraft world editor and terrain viewer."<!--
         -->"\nGet from Play Store and create your own customized world!"<!--
     --></string>
@@ -461,7 +462,7 @@
     <string name="picer_ask_old_chunks">ワールド内に古いMinecraftバージョンのデータがあります。今キャンセルして、新しいMinecraftでワールドを開くとデータが自動更新されます。これらのデータを無視することもできます。</string>
     <string name="general_ignore">無視</string>
     <string name="picer_button_cancel"><![CDATA[キャンセルして戻る]]></string>
-    <string name="picer_failed_corrupt">このワールドはBlocktopographで読み取れません。ゲームのバージョンが古すぎるか新しすぎる可能性があります。</string>
+    <string name="picer_failed_corrupt">このワールドはWorld Map for Minecraft BEで読み取れません。ゲームのバージョンが古すぎるか新しすぎる可能性があります。</string>
     <string name="picer_failed_old">このワールドはMinecraftのバージョンが古すぎるため読み取れません。</string>
     <string name="picer_failed_nodata">地形が見つかりません。</string>
     <string name="picer_progress_analyzing">解析中</string>
@@ -489,7 +490,7 @@
     <string name="map_sel_error_size_one">幅と高さは1以上にしてください。</string>
     <string name="map_sel_menu_op">操作</string>
     <string name="map_edit_func_lampshade">松明にランプシェード</string>
-    <string name="map_edit_lampshade_note">選択範囲内の松明にガラスのシェードを追加します。Minecraft Bedrock 1.4.x以降のワールドに対応しています。Blocktopographで変更する前に、ワールドのバックアップを取ることをおすすめします。</string>
+    <string name="map_edit_lampshade_note">選択範囲内の松明にガラスのシェードを追加します。Minecraft Bedrock 1.4.x以降のワールドに対応しています。World Map for Minecraft BEで変更する前に、ワールドのバックアップを取ることをおすすめします。</string>
     <string name="map_edit_snr_find_in">検索する場所</string>
     <string name="map_edit_snr_bg">背面</string>
     <string name="map_edit_snr_fg">前面</string>
@@ -509,7 +510,7 @@
     <string name="picer_scale_approxim">およそ %1$d x %2$d です。</string>
     <string name="map_edit_func_dchunk">チャンクを削除</string>
     <string name="map_edit_dchunk_explain">選択範囲にかかるすべてのチャンクを削除します。Minecraftが後でその範囲を再生成できますが、範囲内の進捗は失われます。Minecraftの「チャンク」が何かと、その結果を理解している場合以外は進めないでください。ネットの記事にただ従うのはやめましょう。</string>
-    <string name="map_edit_dchunk_warn_not_aligned">選択範囲がチャンク境界に合っていません。心配いりません、Blocktopographが調整します。実際に削除される範囲は選択より少し広くなり、各辺0〜15ブロック大きくなります。範囲は、含まれるチャンクごと削除しないと再生成できないためです。自動調整が気に入らなければ、キャンセルして選択範囲を自分で変えてください。</string>
+    <string name="map_edit_dchunk_warn_not_aligned">選択範囲がチャンク境界に合っていません。心配いりません、World Map for Minecraft BEが調整します。実際に削除される範囲は選択より少し広くなり、各辺0〜15ブロック大きくなります。範囲は、含まれるチャンクごと削除しないと再生成できないためです。自動調整が気に入らなければ、キャンセルして選択範囲を自分で変えてください。</string>
     <string name="map_edit_dchunk_posbtn_with_auto_adjust">自動調整して続ける</string>
     <string name="open_up_warning_1">このアプリは危険です。\n編集前にバックアップを取ってください！</string>
     <string name="map_smart_notice_too_many_markers">マーカーが多すぎます！</string>
@@ -540,8 +541,8 @@
     <string name="caption_existing_backups">既存のバックアップ</string>
     <string name="auto_del_backups">3日より古いバックアップを自動で削除する（バックアップが3件以下の場合は削除しない）</string>
     <string name="auto_make_backups">ワールドを開くたびに自動でバックアップする</string>
-    <string name="backup_readme"><![CDATA[これは、Android向けMinecraftワールドエディタ＆マップビューアー「Blocktopograph」が作成・管理する、このワールドのバックアップフォルダです。ファイルを直接変更しないでください。Blocktopographから復元できなくなるおそれがあります。]]></string>
-    <string name="enable_auto_backup_note">ワールドを開くたびに、Blocktopographが新しいバックアップを作成します。少し時間がかかり、ストレージも余分に使います。</string>
+    <string name="backup_readme"><![CDATA[これは、Android向けMinecraftワールドエディタ＆マップビューアー「World Map for Minecraft BE」が作成・管理する、このワールドのバックアップフォルダです。ファイルを直接変更しないでください。World Map for Minecraft BEから復元できなくなるおそれがあります。]]></string>
+    <string name="enable_auto_backup_note">ワールドを開くたびに、World Map for Minecraft BEが新しいバックアップを作成します。少し時間がかかり、ストレージも余分に使います。</string>
     <string name="enable_auto_backup_title">自動バックアップを有効にする</string>
     <string name="hint_can_leave_empty">空欄でも構いません</string>
     <string name="general_cancelled">キャンセルされました。</string>

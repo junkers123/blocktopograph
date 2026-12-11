@@ -1,8 +1,12 @@
-# Blocktopograph（近代化版 v1.9.36）使い方
+# World Map for Minecraft BE（v1.9.37）使い方
 
 Minecraft BE（Bedrock Edition）のワールドを地図のように閲覧・編集できるアプリです。
 この版は現行Androidと現在のMinecraft BE形式で動くよう手直ししたものです。
 端末の言語が日本語なら、アプリの表示も自動で日本語になります。
+
+## v1.9.37 の変更点（アプリ名の変更）
+
+- アプリ名を「Blocktopograph」から「World Map for Minecraft BE」に変更した。パッケージ名は従来通りなので、上書き更新できる。
 
 ## v1.9.36 の変更点（ドロワーを開くボタンの追加）
 
