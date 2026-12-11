@@ -435,6 +435,12 @@ public class MapFragment extends Fragment {
 
         mBinding.fabMenu.setOnMenuButtonClickListener(this::onOpenFab);
 
+        // Button to open the left drawer
+        mBinding.buttonOpenDrawer.setOnClickListener(unusedView -> {
+            WorldActivityInterface worldProvider = this.worldProvider.get();
+            if (worldProvider != null) worldProvider.openDrawer();
+        });
+
         // GPS button: moves camera to player position
         mBinding.fabMenuGpsPlayer.setOnClickListener(this::moveCameraToPlayer);
         Resources resources = activity.getResources();

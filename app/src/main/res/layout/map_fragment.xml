@@ -117,6 +117,19 @@
 
         </LinearLayout>
 
+        <ImageButton
+            android:id="@+id/button_open_drawer"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentLeft="true"
+            android:layout_alignParentTop="true"
+            android:layout_margin="8dp"
+            android:background="@drawable/bg_drawer_button"
+            android:contentDescription="@string/map_uioption_open_drawer"
+            android:padding="12dp"
+            android:src="@drawable/ic_menu_hamburger" />
+
         <FrameLayout
             android:id="@+id/float_window_container"
             android:layout_width="match_parent"
